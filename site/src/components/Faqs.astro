@@ -1,0 +1,77 @@
+---
+// FAQs as a conversation: the question you pick flows into Mallika's answer. On phones the answer opens below it.
+// Shared by the pages of the new design, so FAQs look and work the same everywhere. Use it once per page.
+interface Props { items: { q: string; a: string; list?: string[] }[] }
+const { items } = Astro.props;
+---
+<section class="overflow-clip bg-sage py-14 md:py-20">
+  <div class="mx-auto max-w-[72rem] px-5">
+    <h2>FAQs</h2>
+    <div id="talk" class="talk">
+      {items.map((f, i) => {
+        const size = f.list ? "list" : f.a.length > 240 ? "long" : f.a.length > 150 ? "mid" : "short";
+        return (
+          <details name="faq" open={i === 0}>
+            <summary>{f.q}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></summary>
+            <div class:list={["answer", size]}>
+              <div class="words">
+                <p>{f.a}</p>
+                {f.list && <ul>{f.list.map((x) => <li>{x}</li>)}</ul>}
+              </div>
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 { font-size: var(--t-42); line-height: 1.3; font-weight: 400; text-wrap: balance; color: var(--color-heading); }
+  /* Plain lines of questions. The open one and its answer share one white shape on the pale green, so it is clear which belongs to which. */
+  .talk { --pale: #fff; display: grid; margin-top: 1.25rem; }
+  .talk summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding: 0.8rem 0; border-bottom: 1px solid rgb(16 93 85 / 0.2); cursor: pointer; list-style: none; font-size: 1.1rem; font-weight: 500; line-height: 1.35; text-wrap: balance; color: var(--color-heading); transition: color 0.25s; }
+  .talk summary::-webkit-details-marker { display: none; }
+  .talk summary svg { flex: none; box-sizing: content-box; padding: 0.5rem; border-radius: 50%; rotate: 90deg; color: var(--color-ember-dark); transition: rotate 0.3s, background 0.25s, color 0.25s; }
+  @media (hover: hover) { .talk summary:hover { color: var(--color-ember-dark); } }
+  .talk [open] summary { padding-inline: 1.1rem; border-color: transparent; border-radius: 1.1rem 1.1rem 0 0; background: var(--pale); font-weight: 600; color: var(--color-deep); }
+  .talk [open] summary svg { rotate: -90deg; background: var(--color-ember-dark); color: #fff; }
+  .answer { overflow: hidden; margin-bottom: 0.75rem; padding: 0.2rem 1.1rem 1.5rem; border-radius: 0 0 1.1rem 1.1rem; background: var(--pale); color: #3f4d50; }
+  .words { position: relative; font-size: var(--t-18); line-height: 1.55; animation: reply 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .words p { text-wrap: pretty; }
+  .words ul { display: grid; gap: 0.6rem; margin-top: 1rem; font-size: 1rem; line-height: 1.4; }
+  .words li { position: relative; padding-left: 1.4rem; }
+  .words li::before { content: ""; position: absolute; top: 0.45em; left: 0; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--color-ember); }
+  @keyframes reply { from { opacity: 0; translate: 0 0.8rem; } }
+  @media (min-width: 64rem) {
+    .talk { position: relative; grid-template-columns: 5fr 7fr; grid-auto-rows: minmax(4.1rem, auto); margin: 2rem 0 0 -1.1rem; }
+    .talk details { display: grid; grid-column: 1; }
+    .talk summary { height: 100%; margin: 0 1.25rem 0 1.1rem; }
+    .talk summary svg { rotate: 0deg; }
+    .talk [open] summary { margin: 0; padding-right: 1.25rem; border-radius: 1.1rem 0 0 1.1rem; }
+    .talk [open] summary svg { rotate: 0deg; }
+    .answer { position: absolute; inset: 0 0 0 calc(5 / 12 * 100% - 1px); display: grid; align-items: center; margin: 0; padding: 1.75rem 3rem 1.75rem 3.25rem; border-radius: 1.5rem; }
+    .talk details:first-child .answer { border-top-left-radius: 0; }
+    .talk details:last-child .answer { border-bottom-left-radius: 0; }
+    .words { animation-name: reply-side; }
+    .answer.long .words { font-size: 1.25rem; line-height: 1.6; }
+    .answer.mid .words { font-size: var(--t-24); line-height: 1.5; }
+    .answer.short .words { font-size: var(--t-30); line-height: 1.45; }
+    .answer.list .words > p { font-size: var(--t-24); line-height: 1.45; }
+    @keyframes reply-side { from { opacity: 0; translate: -1.2rem 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .words { animation: none; } .talk summary, .talk summary svg { transition: none; } }
+</style>
+
+<script>
+  // On large screens one answer always shows. On phones the tapped question stays where it is while another closes.
+  const beside = matchMedia("(min-width: 64rem)");
+  const asks = [...document.querySelectorAll<HTMLDetailsElement>("#talk details")];
+  const keepOne = () => { if (beside.matches && !asks.some((d) => d.open)) asks[0].open = true; };
+  beside.addEventListener("change", keepOne);
+  asks.forEach((d) => d.querySelector("summary")!.addEventListener("click", (e) => {
+    if (beside.matches) { if (d.open) e.preventDefault(); return; }
+    const top = d.getBoundingClientRect().top;
+    requestAnimationFrame(() => scrollBy({ top: d.getBoundingClientRect().top - top, behavior: "instant" }));
+  }));
+</script>

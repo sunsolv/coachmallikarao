@@ -1,0 +1,24 @@
+---
+import { base } from "@/data/base";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import CtaLink from "@/components/CtaLink.astro";
+import Opening from "@/components/Opening.astro";
+import SpeakForm from "@/components/SpeakForm";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/service.css";
+---
+<Layout title="Speak with Impact™ Registration | Mallika Rao" description="Register for Speak with Impact™, Mallika Rao’s 90-day program on executive presence, emotional intelligence and influence, and complete the self-assessment." path="/apply/speak-with-impact/">
+  <main data-apply class="service pt-[4.5rem] lg:pt-0">
+    <Opening short photo={`${base}/images/mallika-rao-speaking-green.webp`} alt="Mallika Rao speaking, both hands open" width={1600} height={1130} style="--at: 45% 0; --at-wide: 30% 30%">
+      <Breadcrumbs left trail={[["Speak with Impact™ registration", "/apply/speak-with-impact/"]]} />
+      <h1>Speak with Impact™</h1>
+      <p class="pitch"><strong>This is not a personality test.</strong></p>
+      <p class="pitch !mt-2">It measures observable communication behaviors and felt internal states that directly affect executive presence, emotional intelligence, and influence.</p>
+      <CtaLink href="#application" class="mt-6">Begin the assessment</CtaLink>
+    </Opening>
+
+    <section id="application" class="scroll-mt-16 bg-mint px-5 py-10 md:py-16">
+      <SpeakForm client:load />
+    </section>
+  </main>
+</Layout>

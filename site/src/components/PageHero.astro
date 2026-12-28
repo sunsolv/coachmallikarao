@@ -1,0 +1,18 @@
+---
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import type { Crumb } from "@/data/crumbs";
+
+type Props = { title: string; image?: string; position?: string; compact?: boolean; trail?: Crumb[] };
+const { title, image, position = "object-center", compact, trail } = Astro.props;
+const body = (await Astro.slots.render("default"))?.trim();
+---
+<section class={`relative isolate overflow-hidden bg-night px-5 text-center text-white ${compact ? "py-10 md:pb-14 md:pt-32" : image ? "py-20 md:pb-28 md:pt-48" : "py-14 md:pb-20 md:pt-40"}`}>
+  {image && <img src={image} alt="" fetchpriority="high" class={`settle absolute inset-0 -z-20 size-full object-cover ${position}`} />}
+  {image && <div aria-hidden="true" class="absolute inset-0 -z-10 bg-night/70" />}
+  <div class="mx-auto max-w-[46rem]">
+    {trail && <Breadcrumbs trail={trail} />}
+    <h1 class="t-title">{title}</h1>
+    <span aria-hidden="true" class="mx-auto mt-5 block h-0.5 w-[72px] bg-ember" />
+    {body && <div class={`${compact ? "mt-4 space-y-2" : "mt-6 space-y-3"} leading-relaxed text-white/85`} set:html={body} />}
+  </div>
+</section>

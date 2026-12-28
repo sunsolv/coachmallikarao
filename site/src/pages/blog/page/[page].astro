@@ -1,0 +1,24 @@
+---
+import BlogList from "@/components/BlogList.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import { pageCount, pageHref } from "@/data/blogPaging";
+import Layout from "@/layouts/Layout.astro";
+
+// Page 1 lives at /blog/, so only 2 onwards are built here.
+export const getStaticPaths = () => Array.from({ length: pageCount - 1 }, (_, i) => ({ params: { page: String(i + 2) } }));
+
+const n = Number(Astro.params.page);
+---
+<Layout
+  title={`Leadership & Career Transition Blog – Page ${n} | Mallika Rao`}
+  description={`Page ${n} of ${pageCount}: articles by Mallika Rao on leadership, career transitions and personal growth.`}
+  path={pageHref(n)}
+>
+  <main class="pt-[4.5rem] lg:pt-0">
+    <PageHero trail={[["Articles", "/blog/"], [`Page ${n}`, pageHref(n)]]} compact title={`Leadership & Career Transition Blog – Page ${n}`} />
+    <BlogList page={n} />
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>

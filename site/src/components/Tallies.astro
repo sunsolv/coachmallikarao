@@ -1,0 +1,42 @@
+---
+// A band of figures in the button colour. They count up once.
+interface Props { items: string[][] }
+const { items } = Astro.props;
+---
+<section class="tallies">
+  <h2 class="sr-only">Mallika’s experience in numbers</h2>
+  <ul class="mx-auto max-w-[72rem] px-5">
+    {items.map(([figure, label]) => <li><b>{figure}</b><span>{label}</span></li>)}
+  </ul>
+</section>
+
+<script>
+  // The numbers count up once, as the band comes into view. The page itself holds the final figures.
+  const band = document.querySelector<HTMLElement>(".tallies")!;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const counter = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      counter.disconnect();
+      band.querySelectorAll("b").forEach((b) => {
+        const final = b.textContent!, goal = parseInt(final.replaceAll(",", "")), start = performance.now();
+        const written = (n: number) => (final.includes(",") ? n.toLocaleString("en-US") : String(n));
+        const tick = (now: number) => {
+          const t = Math.min(1, Math.max(0, now - start) / 1400);
+          b.textContent = t < 1 ? final.replace(/[\d,]+/, written(Math.round(goal * (1 - (1 - t) ** 3)))) : final;
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.4 });
+    counter.observe(band);
+  }
+</script>
+
+<style>
+  /* The numbers: one warm band, white figures over small capitals, in the orange of the buttons. */
+  .tallies { padding: 3rem 0; color: #fff; background: var(--color-ember-dark); }
+  .tallies ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 1rem; text-align: center; }
+  .tallies b { display: block; font-size: clamp(2.25rem, 4.6vw, 3.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .tallies span { display: block; max-width: 15rem; margin: 0.6rem auto 0; font-size: clamp(0.8rem, 1.2vw, 0.95rem); font-weight: 600; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; text-wrap: balance; }
+  @media (min-width: 64rem) { .tallies { padding: 4.25rem 0; } .tallies ul { grid-template-columns: repeat(4, 1fr); } }
+</style>

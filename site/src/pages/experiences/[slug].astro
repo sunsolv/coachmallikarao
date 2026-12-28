@@ -1,0 +1,52 @@
+---
+import ConnectCard from "@/components/ConnectCard.astro";
+import Footer from "@/components/Footer.astro";
+import PageHero from "@/components/PageHero.astro";
+import { formatDate, posts } from "@/data/posts";
+import Layout from "@/layouts/Layout.astro";
+
+export const getStaticPaths = () => posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+
+const { p } = Astro.props;
+const related = posts.filter((x) => x.slug !== p.slug && x.category === p.category).slice(0, 3);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: p.title,
+  image: p.image,
+  datePublished: p.date,
+  dateModified: p.modified,
+  author: { "@type": "Person", name: "Mallika Rao", url: "https://mallikarao.com/about/" },
+};
+---
+<Layout title={`${p.title} | Mallika Rao`} description={p.description} path={`/experiences/${p.slug}/`} article={{ title: p.title, image: p.image }}>
+  <main class="pt-[4.5rem] lg:pt-0">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
+    <PageHero trail={[["Articles", "/blog/"], [p.title, `/experiences/${p.slug}/`]]} title={p.title}>
+      <p class="text-sm">By <a href="/about/" class="underline underline-offset-4">Mallika Rao</a> · {formatDate(p.date)}</p>
+    </PageHero>
+    <article class="mx-auto max-w-[46rem] px-5 py-12 md:py-16">
+      {p.image && <img src={p.image} alt={p.alt} width={p.width ?? undefined} height={p.height ?? undefined} fetchpriority="high" class="mb-10 h-auto w-full rounded-2xl" />}
+      <div class="article" set:html={p.html} />
+      <p class="mt-12 border-t border-heading/15 pt-6"><a href="/blog/" class="font-semibold text-deep">← All articles</a></p>
+    </article>
+    {related.length > 0 && (
+      <section class="bg-mint px-5 py-14">
+        <div class="mx-auto max-w-[68rem]">
+          <h2 class="t-h2 text-center text-heading">Keep reading</h2>
+          <ul class="mt-8 grid gap-6 md:grid-cols-3">
+            {related.map((r) => (
+              <li>
+                <a href={`/experiences/${r.slug}/`} class="block h-full overflow-hidden rounded-2xl border border-deep/10 bg-white transition hover:shadow-lift">
+                  <img src={r.card} alt="" loading="lazy" class="aspect-video w-full object-cover" />
+                  <span class="block p-5 font-medium leading-snug text-heading">{r.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>

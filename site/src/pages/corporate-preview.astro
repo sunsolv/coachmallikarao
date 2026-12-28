@@ -1,0 +1,157 @@
+---
+import CorporateQuote from "@/components/CorporateQuote.astro";
+import ContactForm from "@/components/ContactForm";
+import Video from "@/components/Video.astro";
+import { logos, situations } from "@/data/site";
+import Layout from "@/layouts/Layout.astro";
+
+// A comparison draft of an organisation-facing homepage. Wording comes from the current site.
+const wrap = "mx-auto max-w-[70rem]";
+const h2 = "font-serif font-semibold text-[2.4rem] leading-[1.08] tracking-[-0.01em] md:text-[3.5rem]";
+const eyebrow = "flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.28em] before:h-px before:w-10 before:bg-gold";
+const pad = "px-6 py-16 md:py-24";
+const button = "inline-flex min-h-12 items-center justify-center bg-ink px-8 text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-night";
+const link = "border-b border-gold pb-1 text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-heading transition-colors hover:border-heading";
+
+// Three situations from the homepage that an organisation would recognise in its leaders.
+const needs = ["Performing Under Pressure", "Leadership Communication", "Career Transition"].map((t) => situations.find((x) => x.title === t)!);
+
+const talks = [
+  ["Finding Calm in Chaos", "An experiential keynote with a short assessment and a guided mindfulness experience. Teams walk away with practical strategies for calm, clarity, and confidence."],
+  ["InnerEdge™", "A keynote for leaders who want to elevate their impact without compromising their wellbeing, strengthen emotional resilience and expand executive presence."],
+  ["Meditation for High Performers", "For ambitious professionals who want to elevate productivity without burnout, with a technique that enhances focus and strengthens decision-making."],
+];
+
+const ways = [
+  ["Keynotes", "For conferences, offsites and leadership events. Participants learn how to find calm in chaos, improve focus and develop resilience."],
+  ["Workshops", "Custom created around your organisation’s requirement."],
+  ["Leadership coaching", "1:1 coaching sponsored through your leadership development budget, with formal invoices and outlines for HR or board approval."],
+];
+
+// Exact sentences from published testimonials.
+---
+<Layout title="For Organisations (preview) | Mallika Rao" description="Keynotes, workshops and leadership coaching for organisations." fonts={["--font-display"]}>
+  <main data-corporate class={`bg-ivory pt-[4.5rem] lg:pt-24`}>
+    <section class="px-6 pb-16 pt-12 md:pb-20 md:pt-16">
+      <div class={`${wrap} grid items-center gap-14 md:grid-cols-[1.25fr_0.75fr] md:gap-20`}>
+        <div class="rise-in">
+          <p class={eyebrow}>For leadership teams and organisations</p>
+          <h1 class="mt-7 font-serif font-semibold text-[2.75rem] leading-[1.02] tracking-[-0.015em] text-heading md:text-[4.3rem]">Helping leaders and their teams perform under pressure with calm and clarity, <em class="text-gold-dark">without burnout.</em></h1>
+          <p class="mt-7 text-[0.95rem] tracking-wide">Executive Coach · Mindfulness Teacher · Keynote Speaker</p>
+          <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <a href="#enquiry" class={button}>Book a keynote or workshop</a>
+            <a href="/apply/inneredge/" class={link}>1:1 coaching</a>
+          </div>
+        </div>
+        <div class="rise-in relative mx-auto w-full max-w-[21rem]">
+          <div aria-hidden="true" class="absolute -inset-3 rounded-t-full border border-gold/60" />
+          <div class="relative aspect-[3/4] overflow-hidden rounded-t-full bg-night">
+            <img src="https://mallikarao.com/wp-content/uploads/2021/09/Faded-pic-in-black.jpg" alt="Mallika Rao" fetchpriority="high" class="size-full origin-top-left scale-[1.14] object-cover object-top" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Clients" class="border-y border-gold/30 bg-white py-8">
+      <p class="text-center text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-heading">Clients include</p>
+      <div class="marquee mt-6">
+        <div class="marquee-track">
+          {[0, 1].map((copy) => (
+            <ul aria-hidden={copy === 1} class={`flex shrink-0 items-center ${copy ? "marquee-copy" : ""}`}>
+              {logos.map((l) => <li class="px-7 md:px-11"><img src={l.src} alt={copy ? "" : l.alt} class={`h-8 w-24 object-contain opacity-70 mix-blend-multiply grayscale ${l.alt.startsWith("Corteva") ? "scale-[1.9]" : ""}`} /></li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class={pad}>
+      <div class={wrap}>
+        <h2 class={`${h2} max-w-[34rem] text-heading`}>When leadership teams call Mallika</h2>
+        <ul class="mt-14 grid gap-12 md:grid-cols-3 md:gap-0 md:divide-x md:divide-gold/30">
+          {needs.map(({ title, points }, i) => (
+            <li class="reveal md:px-10 md:first:pl-0 md:last:pr-0">
+              <span aria-hidden="true" class="font-serif text-lg italic text-gold-dark">0{i + 1}</span>
+              <h3 class="mt-3 font-serif font-semibold text-[1.75rem] leading-snug text-heading">{title}</h3>
+              <ul class="mt-5">
+                {points.map((x) => <li class="border-t border-heading/10 py-3 leading-relaxed">{x}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <CorporateQuote name="Major Venkatesh Bhaskar" tone="bg-white" text="Her platter of concrete tools, processes and plans of action to enable successful growth, change and resilience were of immense value." />
+
+    <section class={`${pad} bg-night text-white`}>
+      <div class={wrap}>
+        <div class="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
+          <div>
+            <p class={eyebrow}>For organisations</p>
+            <h2 class={`${h2} mt-6`}>Keynotes your people can use the next morning</h2>
+          </div>
+          <p class="leading-relaxed text-white/70">Change, multi-generational teams, global uncertainty, and performance pressure, all while needing to inspire, influence, and stay human. Leadership excellence is no longer defined by skill alone.</p>
+        </div>
+        <ul class="mt-14 border-b border-white/15">
+          {talks.map(([name, text], i) => (
+            <li class="reveal grid gap-3 border-t border-white/15 py-8 md:grid-cols-[5rem_20rem_1fr] md:items-baseline">
+              <span aria-hidden="true" class="font-serif italic text-gold">0{i + 1}</span>
+              <h3 class="font-serif font-semibold text-[1.8rem] leading-snug">{name}</h3>
+              <p class="leading-relaxed text-white/70">{text}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="mx-auto mt-16 max-w-[44rem] border border-gold/40 p-2"><Video id="kvw61FTZhYM" title="Mallika Rao speaking" /></div>
+      </div>
+    </section>
+
+    <CorporateQuote name="Koula Achillea" tone="" text="She has an amazing way, of helping you see things differently, and making you feel calm." />
+
+    <section class={`${pad} bg-white`}>
+      <div class={`${wrap} grid gap-14 md:grid-cols-[1.15fr_0.85fr] md:gap-24`}>
+        <div>
+          <p class={`${eyebrow} text-heading`}>Why Mallika</p>
+          <h2 class={`${h2} mt-6 text-heading`}>Ancient Eastern wisdom, modern western science</h2>
+          <p class="mt-8 text-[1.1rem] leading-[1.8]">A Vipassana and Tai Chi practitioner, Mallika’s signature approach to Mindfulness helps audiences control negative thoughts and reduce stress and anxiety.</p>
+          <a href="/about/" class={`${link} mt-9 inline-block`}>Mallika’s story</a>
+        </div>
+        <dl class="grid content-center">
+          {[["20+", "years in leadership development"], ["16+", "years of mindfulness practice"], ["10,000+", "hours of meditation"]].map(([n, what]) => (
+            <div class="reveal flex flex-col-reverse border-t border-gold/30 py-7 last:border-b">
+              <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.2em]">{what}</dt>
+              <dd class="font-serif font-medium text-[4rem] leading-none text-heading">{n}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class={pad}>
+      <div class={wrap}>
+        <h2 class={`${h2} text-center text-heading`}>Ways we can work together</h2>
+        <ul class="mt-14 grid border-l border-t border-gold/30 bg-white md:grid-cols-3">
+          {ways.map(([name, text]) => (
+            <li class="reveal group flex flex-col border-b border-r border-gold/30 p-10 transition-colors duration-500 hover:bg-ink hover:text-white">
+              <h3 class="font-serif font-semibold text-[1.95rem] text-heading transition-colors duration-500 group-hover:text-white">{name}</h3>
+              <p class="mt-4 leading-relaxed">{text}</p>
+              <a href="#enquiry" class="mt-auto pt-10 text-[0.72rem] font-semibold uppercase tracking-[0.2em]">Enquire <span aria-hidden="true" class="ml-2 inline-block transition group-hover:translate-x-2">→</span></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <CorporateQuote name="Ajit Jagannathan" tone="bg-white" text="Her approach helped me find calm, clarity, and renewed confidence in managing both myself and my team." />
+
+    <section id="enquiry" class={`${pad} scroll-mt-20 bg-night`}>
+      <div class={`${wrap} grid bg-ivory md:grid-cols-[5fr_7fr]`}>
+        <div class="border-b border-gold/30 p-9 md:border-b-0 md:border-r md:p-12">
+          <h2 class="font-serif font-semibold text-[2.3rem] leading-[1.1] text-heading md:text-[3rem]">Bring Mallika to your organisation</h2>
+          <p class="mt-7 leading-[1.8]">If you want Mallika to speak at your next event or create custom workshops, send us your details and we will get right back to you.</p>
+        </div>
+        <ContactForm client:visible={{ rootMargin: "600px" }} corporate id="org" />
+      </div>
+    </section>
+  </main>
+</Layout>

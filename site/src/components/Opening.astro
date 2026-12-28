@@ -1,0 +1,46 @@
+---
+// The opening of a service or application page: a running announcement if there is one, then the words beside a photo that melts into the dark green. Styles: service.css.
+import ClientLogos from "@/components/ClientLogos.astro";
+import { defaults, published, type Page } from "@/data/announcements";
+interface Props { /** Whose announcement runs across the top. */ news?: Page; /** Where the announcement leads. Without it there is no announcement. */ bar?: string; /** The clients' logos along the foot. */ logos?: boolean; /** Not a full screen high, for pages that lead to a form. */ short?: boolean; photo: string; alt: string; width: number; height: number; /** CSS variables that place the photo: --at, --at-wide, --at-bar, --right, --wide (in vw or rem, not %); and that deepen the shading: --shade, --clear, --foot. */ style?: string }
+const { news, bar, logos, short, photo, alt, width, height, style } = Astro.props;
+// The photo is cropped to fill its box, so the browser must fetch a copy as wide as the uncropped photo, or it looks soft.
+const ratio = width / height;
+const sizes = `(min-width: 64rem) max(${short ? 52 : 64}vw, ${Math.ceil(ratio * (short ? 60 : 100))}vh), ${Math.ceil(Math.max(1, ratio / (8 / 7)) * 106)}vw`;
+const message = news && ((await published(news)) ?? defaults[news]);
+---
+<section class:list={["open", { short, logos }]} style={`--wall: url("${photo.replace(".webp", "-wall.webp")}"); ${style ?? ""}`}>
+  {/* The message repeats so the line never shows a gap; only the first copy is read aloud. */}
+  {message && <div class="strip" data-news={news} hidden={!message.show}>
+    <a href={bar} class="marquee">
+      <span class="marquee-track">
+        {[0, 1, 2, 3, 4, 5].map((copy) => (
+          <span class:list={["news", copy && "marquee-copy"]} aria-hidden={copy ? "true" : undefined}><span class="lines">{message.lines.map((line, i) => <Fragment>{i > 0 && <Fragment> <i aria-hidden="true">•</i> </Fragment>}{line}</Fragment>)}</span> <b aria-hidden="true">→</b></span>
+        ))}
+      </span>
+    </a>
+    <button type="button" aria-label="Close this message"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" /></svg></button>
+  </div>}
+  <div class="shot"><img src={photo} alt={alt} width={width} height={height} fetchpriority="high" sizes={sizes} class="settle" /></div>
+  <div class="say"><slot /></div>
+  {logos && <ClientLogos />}
+</section>
+
+<script>
+  import { published, type Page } from "@/data/announcements";
+  const strip = document.querySelector<HTMLElement>(".strip");
+  let closed = false;
+  strip?.querySelector("button")!.addEventListener("click", () => { closed = strip.hidden = true; });
+  // The page was built earlier, so ask for the newest message: a change shows without publishing the site again.
+  if (strip) published(strip.dataset.news as Page).then((now) => {
+    if (!now) return;
+    strip.hidden = closed || !now.show;
+    strip.querySelectorAll(".lines").forEach((box) => box.replaceChildren(...now.lines.flatMap((line, i) => {
+      if (!i) return [line];
+      const dot = document.createElement("i");
+      dot.ariaHidden = "true";
+      dot.textContent = "•";
+      return [" ", dot, " ", line];
+    })));
+  });
+</script>

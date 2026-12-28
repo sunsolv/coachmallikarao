@@ -1,0 +1,31 @@
+---
+// Story on one side, photo collage on the other; sides swap from one cause to the next.
+// The first photo of each cause is shown large.
+type Props = { c: { name: string; tagline?: string; text: string[]; images: [string, string][]; href?: string }; flip: boolean };
+const { c, flip } = Astro.props;
+const u = "https://mallikarao.com/wp-content/uploads/";
+const [lead, ...more] = c.text;
+const closing = more.length > 1 ? more.pop() : undefined;
+const short = more.length > 0;
+---
+<section class={`relative overflow-hidden px-5 py-14 md:py-20 ${flip ? "bg-mint" : "bg-[linear-gradient(160deg,#fff_35%,var(--color-mint))]"}`}>
+  <div aria-hidden="true" class={`pointer-events-none absolute -top-32 size-[30rem] rounded-full blur-3xl ${flip ? "-left-32 bg-sage opacity-50" : "-right-32 bg-peach opacity-70"}`} />
+  <div class={`relative mx-auto grid max-w-[68rem] items-center gap-10 lg:gap-14 ${flip ? "lg:grid-cols-[0.95fr_1.05fr]" : "lg:grid-cols-[1.05fr_0.95fr]"}`}>
+    <div class={`reveal ${flip ? "lg:order-2" : ""}`}>
+      <h2 class="t-h2 font-serif text-heading">{c.name}</h2>
+      <span aria-hidden="true" class="mt-4 block h-0.5 w-[72px] bg-ember" />
+      {c.tagline && <p class="mt-5 font-serif text-lg italic leading-snug text-deep">{c.tagline}</p>}
+      <p class={`mt-5 leading-relaxed ${short ? "t-lead text-heading" : "text-base"}`}>{lead}</p>
+      {more.map((t) => <p class="mt-4 leading-relaxed">{t}</p>)}
+      {closing && <p class="mt-6 rounded-r-2xl border-l-4 border-ember bg-white px-5 py-4 font-serif text-lg italic leading-relaxed text-deep shadow-soft">{closing}</p>}
+      {c.href && <a href={c.href} class="btn btn-green group mt-7">Know more <span aria-hidden="true" class="ml-2 inline-block transition group-hover:translate-x-1">→</span></a>}
+    </div>
+    <ul class="reveal grid grid-cols-2 gap-3 md:gap-4">
+      {c.images.map(([src, alt], i) => (
+        <li class={`group overflow-hidden rounded-3xl shadow-lift ${i === 0 ? `col-span-2 ${flip ? "rounded-tl-[5rem]" : "rounded-tr-[5rem]"}` : i === (flip ? 2 : 1) ? (flip ? "rounded-br-[4rem]" : "rounded-bl-[4rem]") : ""}`}>
+          <img src={u + src} alt={alt} loading="lazy" class={`w-full object-cover transition-transform duration-700 group-hover:scale-105 ${i === 0 ? "aspect-[3/2]" : "aspect-square"}`} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

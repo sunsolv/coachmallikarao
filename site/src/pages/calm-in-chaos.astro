@@ -1,0 +1,530 @@
+---
+// Calm in Chaos in the new home page's design. Its words are in src/data/calm.ts and below; the shared look is in service.css.
+// Its drawings are all rings, like the brush circle of the logo: tangled when there is chaos, one true circle when there is calm.
+// There is no application form for this program yet, so its buttons lead to the contact form with the right choice made. Not in the sitemap.
+import { base } from "@/data/base";
+import { alone, benefits, columns, comparison, contrast, faqs, fit, imagine, included, notFit, outcomes, plan, research, stages, teams } from "@/data/calm";
+import { clarityCall, invoicing } from "@/data/inneredge";
+import { site } from "@/data/site";
+import ClientQuote from "@/components/ClientQuote.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import CtaLink from "@/components/CtaLink.astro";
+import Faqs from "@/components/Faqs.astro";
+import { faqsFor, pricesOr } from "@/data/content";
+import Footer from "@/components/Footer.astro";
+import Opening from "@/components/Opening.astro";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/service.css";
+
+const wrap = "mx-auto max-w-[72rem] px-5";
+const { calm: price } = await pricesOr({ calm: "₹80,000/-" });
+const kapish = { client: "Kapish Gya", role: "Rogers Group, Mauritius", words: `“Mallika brings rare clarity and calm to high-stress situations. Through her guidance, I stopped carrying everyone else’s urgency as my own, cleared the mental clutter, and <span class="marked">got back to making crisp, confident decisions without burning out.</span>”` };
+const title = "Calm in Chaos™ Stress & Burnout Program | Mallika Rao";
+const description = "An 8-week mindfulness program for high-functioning professionals to release overwhelm and restore high performance and wellbeing. Keynotes and workshops too.";
+const contact = "#contact";
+
+/** A ring drawn by hand. chaos 0 is one true circle; towards 1 it goes round more often and strays further. */
+const ring = (chaos: number, seed = 1, cx = 40, cy = 40, r = 26) => {
+  const points = (1 + Math.round(chaos * 3)) * 40;
+  return Array.from({ length: points + 1 }, (_, i) => {
+    const a = (i / 40) * 2 * Math.PI - Math.PI / 2;
+    const far = r * (1 + chaos * (0.26 * Math.sin(a * 1.37 + seed) + 0.17 * Math.sin(a * 2.71 + seed * 2)));
+    return `${i ? "L" : "M"}${(cx + far * Math.cos(a)).toFixed(1)} ${(cy + far * Math.sin(a)).toFixed(1)}`;
+  }).join("");
+};
+
+const service = {
+  "@context": "https://schema.org", "@type": "Service", name: "Calm in Chaos™ 8-Week 1:1 Program", serviceType: "Stress and burnout coaching",
+  description, url: `${site}/calm-in-chaos/`, provider: { "@type": "Person", name: "Mallika Rao", url: `${site}/` },
+  offers: { "@type": "Offer", price: "80000", priceCurrency: "INR", url: `${site}/calm-in-chaos/` },
+};
+---
+<Layout title={title} description={description} path="/calm-in-chaos/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(service)} />
+  <main id="top" class="service pt-[4.5rem] lg:pt-0">
+    {/* 1. Opening */}
+    <Opening news="calm" logos bar={contact} photo={`${base}/images/mallika-rao-meditating-green.webp`} alt="Mallika Rao meditating, eyes closed" width={1080} height={1080} style="--at: 50% 40%; --at-wide: 50% 45%; --at-bar: 50% 45%; --right: min(0px, 9.5vw - 13.5rem)">
+      <p class="kind">Neuroscience-Backed Stress &amp; Burnout Regulation</p>
+      <h1>Reclaim your calm, focus and energy without giving up your ambition.</h1>
+      <p class="pitch">An 8-Week Mindfulness Program for High Functioning Professionals to release overwhelm and restore high-performance and wellbeing.</p>
+      <div class="two mt-6 lg:max-xl:!grid lg:max-xl:!grid-cols-[max-content] lg:max-xl:gap-2.5"><CtaLink href={contact} topic="Coaching" class="!px-5">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!px-5">Book a Keynote or Workshop</CtaLink></div>
+      <p class="small">Personal, company, or employer-sponsored invoicing available. Strict confidentiality maintained.</p>
+    </Opening>
+
+    {/* 2 and 3. Outcomes: the pale disc is before, and the ring has grown around it by the figure. Then the three benefits. */}
+    <section class="bg-white py-12 md:py-16">
+      <div class={wrap}>
+        <h2 class="sr-only">Reported Program Outcomes</h2>
+        <ul class="outcomes">
+          {outcomes.map(([rise, name]) => (
+            <li data-seen style={`--from:${(1 / Math.sqrt(1 + rise / 100)).toFixed(3)}`}>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36" fill="#e3f3ee" /><circle class="grown" cx="50" cy="50" r={(36 * Math.sqrt(1 + rise / 100)).toFixed(1)} fill="none" stroke="#a9470b" stroke-width="2.200" /></svg>
+              <p><b>+{rise}%</b>{name}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mx-auto mt-6 max-w-[44rem] text-balance text-center source">Reported outcomes from program participants following the 8-week Calm in Chaos™ reset.</p>
+
+        <h2 class="sr-only">3 Key Benefits</h2>
+        <ul class="gains">
+          {benefits.map(([name, text], n) => (
+            <li data-seen>
+              <svg viewBox="0 0 80 80" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {n === 0 && <Fragment><path d={ring(0.75, 3, 40, 40, 23)} stroke="#b4c8c0" stroke-width="1.800" /><path class="ink" pathLength="1" d={ring(0, 1, 40, 40, 33)} /></Fragment>}
+                {n === 1 && <Fragment><circle cx="40" cy="40" r="30" stroke="#cfe3db" /><path class="ink" pathLength="1" d="M40 10A30 30 0 0 1 65.980 55" stroke-width="5" /><path d="M40 22V40L51 46.400" stroke="#2b7365" /></Fragment>}
+                {n === 2 && <Fragment><circle cx="40" cy="40" r="9" fill="#a9470b" stroke="none" /><path class="ink" pathLength="1" d={ring(0, 1, 40, 40, 18)} /><path class="ink" pathLength="1" d={ring(0, 1, 40, 40, 27)} stroke-opacity="0.65" /><path class="ink" pathLength="1" d={ring(0, 1, 40, 40, 36)} stroke-opacity="0.35" /></Fragment>}
+              </svg>
+              <div><h3>{name}</h3><p set:html={text} /></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <ClientQuote page="calm" place={0} heading="Here is what the clients are saying" client="Vinay Majety" role="Sr. Engineering Manager, ServiceNow" long>“Mallika’s sessions have been an eye-opener for me. <span class="marked">They changed my perspective and certainly beat stress.</span>”</ClientQuote>
+
+    {/* 4. The problem. */}
+    <section class="bg-sage px-5 py-14 text-center md:py-20">
+      <h2 class="mx-auto max-w-[46rem] big text-heading">Burnout rarely announces itself with a collapse. In high-performing environments, <strong>it builds quietly</strong> behind full calendars, fast replies, and composed smiles on video calls.</h2>
+      <p class="mx-auto mt-6 max-w-[50rem] firm">There’s only one problem: by the time most leaders or organizations recognize burnout, <mark data-lit><strong>it has already eroded decision quality, emotional stability, and team retention.</strong></mark></p>
+    </section>
+
+    {/* 5. The story, and the research beside it. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} story`}>
+        <div class="closed">
+          <h2 class="big text-heading">Maybe you’re still hitting your targets, leading meetings, and telling everyone <span class="inline-block">“I’m fine—</span>just a busy week.”</h2>
+          <p class="mt-5 t-lead"><strong>Behind closed doors, your nervous system is running at full tilt.</strong></p>
+          <div class="mt-5 below">
+            <p data-lit>You wake up already tired.</p>
+            <p data-lit>Small friction points trigger sharper reactions than they used to.</p>
+            <p data-lit>Mental fog makes simple decisions feel heavy.</p>
+            <p data-lit>And at home, you’re physically present—while mentally replaying open loops from work.</p>
+          </div>
+        </div>
+        <div class="data">
+          <p class="firm">The data confirms this is not a personal weakness. It is a measurable neurobiological and workplace crisis:</p>
+          <ul>
+            {research.map((r) => (
+              <li>
+                {r.figure ? <span class="figure" aria-hidden="true">{r.figure}</span> : <svg viewBox="0 0 80 80" fill="none" stroke="#a9470b" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true" data-seen><path class="ink" pathLength="1" d={ring(1, 2)} /></svg>}
+                <div><p set:html={r.text} /><p class="source">({r.source})</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="two centre mt-10 px-5"><CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Workshops" second class="!text-deep">Enquire for Corporate Training</CtaLink></div>
+    </section>
+
+    <ClientQuote page="calm" place={1} heading="Here is what the clients are saying" client="Premanth Kundurthi - PK" name="Premanth K" role="Founder & CEO, Premark Group" story>“In just one session Mallika helped me <span class="marked">gain clarity on what was draining my energies and what my vision was.</span> Her compassionate and non-judgemental approach makes you feel safe and supported.”</ClientQuote>
+
+    {/* 6. The burnout cycle: each stage is a tick box whose ring is more tangled than the last. Nothing is saved or sent. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Where Are You on the 12-Stage Burnout Cycle?</h2>
+        <p class="mx-auto mt-4 max-w-[52rem] text-balance text-center t-lead">Burnout doesn’t happen overnight—it progresses across 12 predictable stages first mapped by psychologists Herbert Freudenberger &amp; Gail North. <strong>Click every stage you recognize in yourself or your team:</strong></p>
+        <form id="cycle" class="cycle" autocomplete="off">
+          <fieldset>
+            <legend class="stage">Real-Life Sign in High Performers</legend>
+            <div class="stairs">
+              <p class="begin"><span>Start at step 1 and move up.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h5v-5h5v-5h5V4M14.500 7.500L18 4l3.500 3.500" /></svg></p>
+              {stages.map(([name, sign], i) => (
+                <label style={`--i:${i}`}>
+                  <input type="checkbox" class="sr-only" />
+                  <svg viewBox="0 0 80 80" fill="none" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path d={ring(i / 11, i + 2, 40, 40, 27)} /></svg>
+                  <span class="nr">{i + 1}</span>
+                  <span class="what"><b>{name} <i class="here">You are here</i></b>{sign}</span>
+                  <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="tally-bar">
+            <p role="status"><b id="found">0</b> of 12 stages</p>
+            <span aria-hidden="true">{stages.map(() => <i></i>)}</span>
+          </div>
+        </form>
+        <div class="after">
+          <p class="firm"><strong>Checking off Stage 4 or higher?</strong> You don’t have to wait for Stage 12 to reset.</p>
+          <div class="two centre mt-5"><CtaLink href={clarityCall}>Book a Private Clarity Call</CtaLink><CtaLink href={contact} topic="Workshops" second class="!text-deep">Request a Corporate Workshop Proposal</CtaLink></div>
+        </div>
+      </div>
+    </section>
+
+    {/* 7. From … to: in every row a tangle opens into a true circle. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[60rem] text-center firm">With Calm in Chaos™, you move from chronic cortisol, mental fog, and emotional exhaustion—to <strong>grounded focus, steady regulation, and sustainable high performance.</strong></h2>
+        <ul class="shift">
+          {contrast.map(([was, now], i) => (
+            <li data-seen>
+              <p class="was"><span class="cue">Say goodbye to...</span>{was}</p>
+              <svg viewBox="0 0 196 60" fill="none" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d={ring(0.9, i + 5, 32, 30, 19)} stroke="#7d918b" /><path pathLength="1" d="M68 30H128M120 23l8 7-8 7" stroke="#c9d8d2" /><path pathLength="1" d={ring(0, 1, 166, 30, 22)} stroke="#a9470b" stroke-width="3" /></svg>
+              <p class="now"><span class="cue">Instead, you (and your team) will...</span>{now}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <ClientQuote page="calm" place={2} heading="Here is what the clients are saying" client="Kishan Dumpeta" role="CEO, Tierra Agrotech" long>“I feel <span class="marked">much steadier under pressure</span> and far more present with my family.”</ClientQuote>
+
+    {/* 8. The offer, and what happens in the brain under stress. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={`${wrap} offer`}>
+        <img src={`${base}/images/mallika-rao-garden-full.webp`} alt="Mallika Rao smiling, sitting barefoot in a garden" width={1002} height={1600} loading="lazy" sizes="auto, (min-width: 48rem) 36vw, 90vw" class="!aspect-[1002/1600]" />
+        <div>
+          <p class="label">Introducing…</p>
+          <h2 class="mt-1 big text-heading">Calm in Chaos™</h2>
+          <p class="mt-4 firm">Zero fluff. Zero incense.</p>
+          <p class="mt-4 t-lead">Calm in Chaos™ is an <strong>8-week stress and burnout regulation program</strong> that translates <strong>16+ years (10,000+ hours)</strong> of mindfulness practice and neuroscience-backed nervous system regulation into simple, repeatable tools built for real corporate pressure.</p>
+        </div>
+      </div>
+      <div class={wrap}>
+        <div class="brain">
+          <div class="parts">
+            <figure data-seen>
+              <svg viewBox="0 0 120 120" fill="none" stroke-width="2.600" stroke-linejoin="round" aria-hidden="true"><path class="ink" pathLength="1" d={ring(1, 4, 60, 60, 37)} /></svg>
+              <figcaption><b>Amygdala</b>overactive</figcaption>
+            </figure>
+            <figure>
+              <svg viewBox="0 0 120 120" fill="none" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="60" cy="60" r="44" stroke="#9db3ab" stroke-dasharray="2 9" /></svg>
+              <figcaption><b>Prefrontal cortex</b>partially offline</figcaption>
+            </figure>
+          </div>
+          <div>
+            <h3 class="firm"><strong>Why willpower alone fails:</strong></h3>
+            <p class="mt-2 t-lead">Under chronic stress, the <strong>amygdala</strong> (your brain’s threat detector) stays overactive while the <strong>prefrontal cortex</strong> (responsible for strategic thinking, judgment, and impulse control) goes partially offline.</p>
+            <p class="mt-3 t-lead">You cannot simply “think” your way out of burnout—<mark data-lit>you have to regulate the nervous system first</mark> so clarity, focus, and emotional stability come back online.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 9. The two ways to work together. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Two Ways to Work With Us</h2>
+        <div class="ways">
+          <article class="one">
+            <p class="for">For Individuals</p>
+            <h3>8-Week 1:1 Coaching Reset</h3>
+            <p><b>Who it’s for:</b> High-functioning professionals, leaders, and founders ready to release stress and overwhelm and restore focus, sleep, emotional stability, and joy.</p>
+            <ul>{alone.map((x) => <li set:html={x} />)}</ul>
+            <p class="cost">Investment: {price} (complete 8-week program)</p>
+            <CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink>
+          </article>
+          <article>
+            <p class="for">For Corporates</p>
+            <h3>Keynotes &amp; Workshops</h3>
+            <p><b>Who it’s for:</b> HR leaders, L&amp;D heads, founders, and executive teams looking to reduce burnout, sharpen focus, and protect high-performing talent.</p>
+            <ul>{teams.map((x) => <li set:html={x} />)}</ul>
+            <CtaLink href={contact} topic="Keynotes" second class="!text-deep">Book a Corporate Keynote / Workshop</CtaLink>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="calm" place={3} heading="Here is what the clients are saying" client="Tomasz Walczak" role="Sr. VP, Greengold Animation" long>“I tried meditation apps but they didn’t work for me. <span class="marked">This program made meditation a daily practice.</span>”</ClientQuote>
+
+    {/* 10. The game plan: one ring, calmer at each step. */}
+    <section class="overflow-clip bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Game Plan for Success</h2>
+        <p class="mt-1 text-center label">The 4 Practical Steps</p>
+        <ol class="plan">
+          {plan.map(([name, text], i) => (
+            <li data-seen>
+              <svg viewBox="0 0 80 80" fill="none" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ink" pathLength="1" d={ring([1, 0.55, 0.2, 0][i], 6, 40, 40, 28)} /></svg>
+              <div><p class="stage">Step 0{i + 1}</p><h3>{name}</h3><p>{text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {/* 11. Apps and weekends off beside the program. On phones each row becomes a short list. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[46rem] text-center big text-heading">Why Meditation Apps &amp; Weekends Off Don’t Fix Burnout</h2>
+        <table class="versus" role="table">
+          <thead role="rowgroup"><tr role="row">{columns.map((name) => <th scope="col" role="columnheader">{name}</th>)}</tr></thead>
+          <tbody role="rowgroup">
+            {comparison.map(([what, ...cells], i) => (
+              <tr role="row">
+                <th scope="row" role="rowheader"><span><svg viewBox="0 0 80 80" fill="none" stroke-width="3.400" stroke-linejoin="round" aria-hidden="true"><path d={ring([0.8, 0.45, 0][i], 9, 40, 40, 27)} stroke={i === 2 ? "#a9470b" : "#8fa69e"} /></svg>{what}</span></th>
+                {cells.map((cell, n) => <td role="cell" data-of={columns[n + 1]}>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {/* 12. The client words; the others stand after sections 3, 5, 7, 9, 13, 15 and the FAQs. */}
+    <ClientQuote page="calm" place={4} heading="Here is what the clients are saying" client="Latha Reddy" name="Latha" role="VP, Spire, USA" long>“I learned how to slow down the 2&nbsp;AM overthinking, set cleaner boundaries without guilt, and <span class="marked">show up calm in high-stakes conversations.</span>”</ClientQuote>
+
+    {/* 13. Who it suits. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Is This You?</h2>
+        <div class="suits">
+          <div class="yes"><h3>This IS for you if:</h3><ul>{fit.map((x) => <li set:html={x} />)}</ul></div>
+          <div class="no"><h3>This is NOT for you if:</h3><ul>{notFit.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="calm" place={5} heading="Here is what the clients are saying" client="Karthik B" role="Asst. Research Professor, Washington DC" story>“What I appreciated most about Mallika is that she doesn’t hand you vague theory. The nervous system and mindfulness practices were simple enough to fit into a packed schedule—and within weeks, <span class="marked">I noticed I was calmer in tough meetings and far less reactive at home.</span>”</ClientQuote>
+
+    {/* 14. Imagine: three moments that come clear as they are reached. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} dream`}>
+        <h2 class="big text-heading">Imagine If…</h2>
+        <ul>{imagine.map((x) => <li data-lit set:html={x} />)}</ul>
+      </div>
+    </section>
+
+    {/* 15. Everything included, on one sheet. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Everything Included at a Glance</h2>
+        <div class="sheet">
+          <div>
+            <h3>Calm in Chaos™ — <span class="whitespace-nowrap">8-Week 1:1 Program</span></h3>
+            <ol>{included.map((text, i) => <li><span class="no-of" aria-hidden="true">0{i + 1}</span><span set:html={text} /></li>)}</ol>
+          </div>
+          <div class="fee">
+            <h3>Investment:</h3>
+            <p><span class="price">{price}</span> (complete 8-week 1:1 program)</p>
+            <h4>Employer-Sponsored Invoicing Available</h4>
+            <p>{invoicing}</p>
+            <CtaLink href={contact} topic="Coaching" class="mt-6">Apply for Calm in Chaos™</CtaLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="calm" place={6} heading="Here is what the clients are saying" client="Madhan Sundhar N" name="Madhan S" role="Senior Manager, Koyuko" story>“I was stuck in a cycle of overthinking and pushing through fatigue because I thought that’s what leadership required. Working through Calm in Chaos™ gave me <span class="marked">clear boundaries, better sleep, and a practical way to stay composed</span> when the pressure ramps up.”</ClientQuote>
+
+    {/* 16. Mallika. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} about`}>
+        <img src={`${base}/images/mallika-rao-steps.webp`} alt="Mallika Rao sitting on stone steps, smiling to one side" width={940} height={1600} loading="lazy" sizes="auto, (min-width: 48rem) 36vw, 90vw" class="!object-[50%_12%]" />
+        <div>
+          <p class="label">Meet Your Coach &amp; Speaker</p>
+          <h2 class="mt-1 big text-heading">Mallika Rao</h2>
+          <p class="mt-1 italic text-deep">Executive Coach • High Performance Leadership Coach • Mindfulness &amp; Meditation Teacher</p>
+          <p class="mt-5 t-lead">With <strong>11+ years of executive coaching</strong>, <strong>20+ years in leadership development</strong>, and <strong>16+ years (10,000+ hours)</strong> of mindfulness and yogic meditation practice, Mallika has trained and coached <strong>1,100+ leaders</strong> across organizations including Google, Tata, Salesforce, and global startups.</p>
+          <p class="mt-4 t-lead">Trained under <strong>Tony Robbins and Cloe Madanes</strong>, she blends neuroscience, psychology, and practical executive rigor to help individuals and teams <mark data-lit>sustain high performance without burnout.</mark></p>
+        </div>
+      </div>
+    </section>
+
+    <Faqs items={await faqsFor("calm", faqs)} />
+
+    <ClientQuote page="calm" place={7} heading="Here is what the clients are saying" client="Sneh P" name="Sneh" role="Founder, Churrolto" story beside={kapish}>“This helped me <span class="marked">reclaim my time and energy.</span>”</ClientQuote>
+
+    {/* 18. The choice. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} text-center`}>
+        <p class="mx-auto max-w-[54rem] firm">Burnout rarely fixes itself with a weekend off or a longer to-do list. The longer chronic stress runs unchecked, the more it costs in judgment, sleep, health, relationships, and organizational performance.</p>
+        <h2 class="mx-auto mt-8 max-w-[54rem] big text-heading">Whether you are ready to reset your own nervous system over the next 8 weeks—or protect the energy and focus of your entire team—<mark data-lit>sustainable high performance starts with one clear decision.</mark></h2>
+        <div class="two centre mt-8"><CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!text-deep">Book a Corporate Keynote / Workshop</CtaLink></div>
+      </div>
+    </section>
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>
+
+<style>
+  .kind { margin-top: 0.15rem; font-size: 1rem; line-height: 1.45; }
+  .two { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .centre { justify-content: center; }
+  .line { font-weight: 600; color: var(--color-deep); text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (max-width: 39.99rem) { .two > :global(a) { width: 100%; justify-content: center; } }
+  /* This opening says more than InnerEdge’s and has two buttons, so its lines are a little wider and closer together. */
+  @media (min-width: 64rem) {
+    .service :global(.open .say) { padding-bottom: 1.5rem; }
+    .service :global(.open:has(.strip:not([hidden])) .say) { padding-top: 9.75rem; }
+    .service :global(.open .say > :is(h1, .pitch, ol, .small)) { max-width: 38rem; }
+    .service :global(.open .say > .two) { max-width: 40rem; }
+    @media (max-width: 79.99rem) { .service :global(.open .say > .pitch) { max-width: 31rem; } }
+  }
+
+  /* 2. Outcomes: the ring grows from the size of the disc to its own. */
+  .outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; }
+  .outcomes li { display: grid; place-items: center; text-align: center; }
+  .outcomes li > * { grid-area: 1 / 1; }
+  .outcomes svg { width: min(100%, 12.5rem); }
+  .outcomes p { max-width: 6.5rem; font-size: 0.95rem; line-height: 1.3; color: var(--color-deep); }
+  .outcomes b { display: block; font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 300; line-height: 1.15; letter-spacing: -0.02em; color: var(--brown); }
+  .grown { transform-origin: 50px 50px; transition: transform 1.3s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  .unseen .grown { transform: scale(var(--from)); }
+  .gains { margin-top: 2.5rem; padding-top: 2.75rem; border-top: 1px solid rgb(16 93 85 / 0.16); }
+
+  /* 5. The story and the research */
+  .story { display: grid; gap: 2.5rem; }
+  .data { padding: 1.75rem 1.25rem; border-radius: 0.5rem; background: var(--color-mint); }
+  .data ul { margin-top: 0.75rem; }
+  .data li { display: grid; grid-template-columns: 4.4rem 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); line-height: 1.5; color: var(--color-ink); }
+  .data li:first-child { border: 0; }
+  .data li:last-child { padding-bottom: 0; }
+  .figure { font-size: 2.1rem; font-weight: 300; line-height: 1.1; letter-spacing: -0.02em; color: var(--brown); }
+  .data svg { width: 3.75rem; margin-top: -0.2rem; }
+  .data .source { margin-top: 0.2rem; }
+
+  /* 6. The cycle */
+  .cycle { margin-top: 1.75rem; }
+  .cycle legend { margin: 0 auto 0.75rem; }
+  /* A staircase in the colour of the buttons, flush right: step 1 is the long one at the foot, and every step up is shorter and deeper.
+     The steps stay in their own order on the page, 1 to 12, and are only shown from the bottom up. A chosen step turns light; the highest one says "You are here". */
+  .stairs { --step: 0.3rem; position: relative; display: flex; flex-direction: column-reverse; gap: 4px; }
+  .stairs label { position: relative; display: grid; grid-template-columns: 2rem 1fr 1.75rem; gap: 0 0.75rem; align-items: center; margin-left: calc(var(--i) * var(--step)); padding: 0.8rem 0.9rem; border-radius: 0.6rem 0.25rem 0.25rem 0.25rem; color: #fff; background: color-mix(in oklab, #c2520f, #8f3a08 calc(var(--i) / 11 * 100%)); box-shadow: inset 0 3px rgb(255 255 255 / 0.22); cursor: pointer; transition: background 0.25s, color 0.25s, translate 0.25s; }
+  .stairs label > svg { display: none; width: 100%; stroke: currentColor; transition: stroke 0.25s; }
+  .begin { order: 1; display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-bottom: 0.6rem; color: var(--color-heading); }
+  .begin svg { flex: none; width: 1.75rem; color: var(--color-ember-dark); }
+  .nr { text-align: center; font-size: 1.6rem; font-weight: 300; line-height: 1; }
+  .what { font-size: 0.95rem; line-height: 1.45; text-wrap: pretty; }
+  .what b { display: block; margin-bottom: 0.15rem; font-size: 1.1rem; line-height: 1.3; font-weight: 500; }
+  .here { display: none; margin-left: 0.35rem; padding: 0.1rem 0.65rem; border-radius: 99rem; font-size: 0.8rem; font-style: normal; white-space: nowrap; color: #fff; background: var(--color-deep); }
+  .stairs :global(.top) .here { display: inline-block; }
+  .tick { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; color: transparent; box-shadow: inset 0 0 0 1.5px #fff; transition: background 0.25s, color 0.25s; }
+  .tick svg { width: 0.95rem; }
+  @media (hover: hover) { .stairs label:hover { translate: -0.4rem 0; } .stairs label:not(:has(:checked)):hover .tick { color: #fff; background: rgb(255 255 255 / 0.25); } }
+  .stairs label:has(:focus-visible) { z-index: 1; outline: 3px solid var(--color-heading); outline-offset: 1px; }
+  .stairs label:has(:checked) { background: #fff; color: #7d3307; box-shadow: inset 0 0 0 2px var(--color-ember-dark); }
+  .stairs label:has(:checked) > svg { stroke: var(--brown); }
+  .stairs label:has(:checked) .tick { background: var(--brown); color: #fff; box-shadow: none; }
+  /* The count stays in view at the foot of the screen while the stages are being read. */
+  .tally-bar { position: sticky; z-index: 2; bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem 1.25rem; width: fit-content; margin: 1rem auto 0; padding: 0.6rem 1.4rem; border-radius: 99rem; background: #fff; box-shadow: 0 8px 28px -12px rgb(9 38 41 / 0.45); color: var(--color-heading); }
+  .tally-bar p { white-space: nowrap; }
+  .tally-bar b { display: inline-block; min-width: 1.4em; text-align: right; font-size: 1.5rem; font-weight: 400; line-height: 1; color: var(--brown); }
+  .tally-bar span { display: flex; gap: 4px; }
+  .tally-bar i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #cfe0d9; transition: background 0.25s; }
+  .tally-bar i:global(.on) { background: var(--brown); }
+  .after { margin-top: 1.75rem; padding: 1.5rem 1.25rem; border-radius: 0.5rem; text-align: center; transition: background 0.5s; }
+  .after:global(.now) { background: #f9ebe2; }
+
+  /* 8. The brain under stress */
+  .brain { display: grid; gap: 1.75rem; margin-top: 2.5rem; padding: 1.75rem 1.25rem; border-radius: 0.5rem; background: #fff; }
+  .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center; }
+  .parts svg { width: min(100%, 9.5rem); margin: 0 auto; }
+  .parts figcaption { margin-top: 0.4rem; line-height: 1.35; }
+  .parts b { display: block; color: var(--color-heading); }
+
+  /* 9. Two ways */
+  .ways { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .ways article { display: flex; flex-direction: column; padding: 1.9rem 1.4rem; border-radius: 0.5rem; line-height: 1.6; color: var(--color-ink); background: var(--color-sage); }
+  .ways h3 { margin: 0.1rem 0 0.9rem; font-size: var(--t-30); font-weight: 400; line-height: 1.25; color: var(--color-heading); }
+  .for { font-size: var(--t-18); color: #2b7365; }
+  .ways ul { display: grid; gap: 0.7rem; margin: 1.1rem 0 1.5rem; }
+  .ways li { position: relative; padding-left: 1.7rem; }
+  .ways li::before { content: ""; position: absolute; left: 0.1rem; top: 0.42em; width: 0.8rem; height: 0.8rem; border: 2px solid var(--brown); border-radius: 50%; }
+  .ways article > :global(a) { margin-top: auto; align-self: start; }
+  .cost { margin-bottom: 1.4rem; }
+  .ways .one { color: rgb(255 255 255 / 0.86); background: var(--color-night); }
+  .one h3, .one :global(b) { color: #fff; }
+  .one .for { color: #a5d3d3; }
+  .ways .one li::before { border-color: #f0a673; }
+
+  /* 10. The game plan */
+  .plan { position: relative; display: grid; gap: 1.75rem; margin-top: 2.25rem; }
+  .plan li { position: relative; display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.1rem; }
+  .plan h3 { margin-top: 0.1rem; font-size: 1.3rem; font-weight: 400; line-height: 1.3; text-wrap: balance; color: var(--color-heading); }
+  .plan h3 + p { margin-top: 0.4rem; line-height: 1.6; }
+
+  /* 11. The comparison */
+  .versus { display: block; margin-top: 2rem; line-height: 1.5; text-align: left; }
+  .versus thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .versus tbody, .versus tr, .versus td, .versus tbody th { display: block; }
+  .versus tr + tr { margin-top: 1.5rem; }
+  .versus tbody th { padding-bottom: 0.5rem; font-size: var(--t-24); font-weight: 400; line-height: 1.3; color: var(--color-heading); }
+  .versus th span { display: flex; align-items: center; gap: 0.8rem; }
+  .versus th svg { flex: none; width: 3rem; }
+  .versus td { padding: 0.7rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); }
+  .versus td::before { content: attr(data-of); display: block; font-size: 0.875rem; color: #5c6a6a; }
+  .versus tbody tr:last-child { padding: 1.1rem 1rem 0.5rem; border-radius: 0.5rem; background: #fff; color: var(--color-heading); }
+  .versus tbody tr:last-child th { color: var(--brown); }
+  .versus tbody tr:last-child td { font-weight: 600; }
+  .versus tbody tr:last-child td::before { font-weight: 400; }
+  .versus tbody tr:last-child td:last-child::before { content: none; } /* it does not fall short */
+
+  /* 15. The fee */
+
+  /* On phones the share button has the right corner. */
+  @media (max-width: 39.99rem) { .tally-bar { margin-left: 0; } .tally-bar span { display: none; } }
+  @media (min-width: 40rem) {
+    .stairs { --step: 1rem; }
+    .stairs label { grid-template-columns: 2.2rem 3.1rem 1fr 1.75rem; padding: 0.55rem 1.1rem; }
+    .stairs .nr { order: -1; }
+    .stairs label > svg { display: block; }
+    .ways article { padding: 2.25rem; }
+    .brain, .data { padding: 2.25rem; }
+  }
+  @media (min-width: 48rem) {
+    .outcomes { grid-template-columns: repeat(4, 1fr); }
+    .brain { grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+    .ways { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .plan { grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(2rem, 5vw, 4rem); }
+    /* A real table; the last row, the program, is one white sheet. */
+    .versus { display: table; width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .versus thead { display: table-header-group; position: static; clip-path: none; }
+    .versus tbody { display: table-row-group; }
+    .versus tr { display: table-row; }
+    .versus td, .versus tbody th { display: table-cell; }
+    .versus th, .versus tbody th, .versus td { padding: 1.3rem 1.5rem; vertical-align: middle; }
+    .versus tbody th { width: 34%; border-top: 1px solid rgb(16 93 85 / 0.18); }
+    .versus thead th { padding-block: 0 0.8rem; font-size: 1rem; font-weight: 400; color: #2b7365; }
+    .versus thead th:first-child { width: 34%; }
+    .versus thead th:nth-child(2) { width: 27%; }
+    .versus td::before, .versus tbody tr:last-child td::before { content: none; }
+    .versus tbody tr:last-child th, .versus tbody tr:last-child td { padding-block: 1.75rem; border: 0; background: #fff; }
+    .versus tbody tr:last-child th { border-radius: 0.5rem 0 0 0.5rem; }
+    .versus tbody tr:last-child td:last-child { border-radius: 0 0.5rem 0.5rem 0; }
+  }
+  @media (min-width: 64rem) {
+    .story { grid-template-columns: 5fr 7fr; gap: 4.5rem; align-items: start; }
+    .closed { position: sticky; top: 7rem; }
+    /* Four across and three down. */
+    .stairs { --step: 1.9rem; }
+    /* The hint stands in the free corner beside the top steps. */
+    .begin { position: absolute; left: 0; top: 0.5rem; flex-direction: column-reverse; align-items: flex-start; max-width: 13rem; margin: 0; font-size: var(--t-24); line-height: 1.3; }
+    .begin svg { width: 3rem; }
+    /* The steps stand on one line that joins their rings. */
+    .plan { grid-template-columns: repeat(4, 1fr); gap: 2.25rem; }
+    .plan li { grid-template-columns: 1fr; gap: 0.8rem; align-content: start; }
+    .plan svg { width: 6rem; }
+    .plan li:not(:last-child)::after { content: ""; position: absolute; left: 6.6rem; right: -1.7rem; top: 3rem; border-top: 2px solid #ecd2c3; }
+  }
+  @media (prefers-reduced-motion: reduce) { main * { transition: none !important; } }
+</style>
+
+<script>
+  import "@/scripts/reveal";
+
+  // The cycle counts the chosen stages; from stage 4 on, the line below it lights up.
+  const cycle = document.querySelector<HTMLFormElement>("#cycle")!;
+  const boxes = [...cycle.querySelectorAll<HTMLInputElement>("input")];
+  const count = () => {
+    document.getElementById("found")!.textContent = String(boxes.filter((b) => b.checked).length);
+    cycle.querySelectorAll(".tally-bar i").forEach((dot, i) => dot.classList.toggle("on", boxes[i].checked));
+    const top = boxes.findLastIndex((b) => b.checked);
+    boxes.forEach((b, i) => b.parentElement!.classList.toggle("top", i === top));
+    document.querySelector(".after")!.classList.toggle("now", boxes.some((b, i) => i > 2 && b.checked));
+  };
+  cycle.addEventListener("change", count);
+  cycle.addEventListener("submit", (e) => e.preventDefault());
+  count();
+
+  // A button that leads to the contact form makes the matching choice there, also if the form only wakes up afterwards.
+  const form = document.getElementById("connect-card")!;
+  let topic = "";
+  const choose = () => {
+    const option = topic && form.querySelector<HTMLInputElement>(`input[name="topic"][value="${topic}"]`);
+    if (option) option.checked = true;
+  };
+  document.querySelectorAll<HTMLElement>("[data-topic]").forEach((a) => a.addEventListener("click", () => { topic = a.dataset.topic!; choose(); }));
+  form.addEventListener("astro:hydrate", () => { choose(); topic = ""; }, true);
+</script>

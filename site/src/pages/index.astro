@@ -1,0 +1,853 @@
+---
+// The home page.
+// Copy: "Website Redesign.docx". Sections 9 and 12 to 16 had headings only, so they use the current site's content.
+import { base } from "@/data/base";
+import { letterC } from "@/data/brushC";
+import { images } from "@/data/home";
+import {
+  articles, faqs, serviceId, serviceImages, servicePages, services, situations, withTm,
+} from "@/data/site";
+import ClientLogos from "@/components/ClientLogos.astro";
+import ClientQuote from "@/components/ClientQuote.astro";
+import Composed from "@/components/Composed.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import Faqs from "@/components/Faqs.astro";
+import { faqsFor } from "@/data/content";
+import Footer from "@/components/Footer.astro";
+import Layout from "@/layouts/Layout.astro";
+
+const uploads = "https://mallikarao.com/wp-content/uploads";
+const clarityCall = "https://topmate.io/coachmallikarao/1544487";
+const wrap = "mx-auto max-w-[72rem] px-5";
+
+// The six C's: the word, the words in bold, and the rest of the sentence.
+const capacities = [
+  ["Calm", "Build Nervous System Regulation & Emotional Mastery", " — exit chronic fight-or-flight and navigate high-stakes pressure without letting setbacks hijack your decisions."],
+  ["Clarity", "Build Clarity & Focus", " — cut mental noise and decision fatigue to protect deep, high-leverage work and sharp judgment."],
+  ["Confidence", "Build Identity & Self-Awareness", " — separate who you are from your title, role, or current crisis so setbacks don’t shake your core."],
+  ["Communication", "Overcome hesitation, self-doubt", " and communicate with grounded authority. Lead hard conversations with warmth and candor that builds trust."],
+  ["Connection", "Build Relational & Situational Intelligence", " — network & build strong connections that are win-win and navigate politics with firm boundaries."],
+  ["Creation", "Build Capacity & Resilience", " — hold greater responsibility and complexity while building systems that scale your impact without burnout or resentment."],
+];
+// The cards in "Ways to work with me", in the order of `services`: the kind of work, the text and the button.
+const offers = [
+  ["1:1 Private Mentorship", "Private 1:1 coaching for ambitious leaders and founders navigating high-stakes personal or professional transitions. Reclaim your time, energy, and sense of agency through firm boundaries, nervous system regulation, and decisive clarity—without burnout or sacrifice.", "Explore 1:1 Coaching"],
+  ["90-Day Intensive", "A 90-day intensive to build unshakeable executive presence, communicate boundaries cleanly, and command high-stakes rooms with calm authority—so teams, boards, and stakeholders align and act.", "Explore the Intensive"],
+  ["Stress and Burnout Recovery", "Practical mindfulness, meditation, and nervous system regulation practices built for high performers running on fumes. Exit chronic fight-or-flight, quiet mental noise, and sustain peak performance—without burnout.", "Explore Calm in Chaos"],
+];
+
+const transitions = [
+  ["A career shift you didn’t choose", "Layoff, restructuring, or the quiet realization that it’s time to pivot out of the life you built."],
+  ["A leadership jump heavier than your title", "Bigger stakes, multi-generational teams, and constant pressure—without the margin or support to carry it."],
+  ["A personal transition that cracked your foundation", "Divorce, single parenting, loss, or rebuilding after a setback that changed everything overnight."],
+];
+const slipping = [
+  "Your calendar runs you", "Your mind won’t shut off", "Your sleep feels shallow", "Boundaries keep slipping",
+  "Decisions feel heavier", "People drain you faster", "Your edge is dulling",
+];
+// Each chapter opens with the first words of its paragraph; the two parts read on as one text.
+const story = [
+  ["My career began at GE Capital,", "followed by HR roles in the IT industry. I stepped away from corporate life to raise my children. I studied culinary arts, and became a professional chef and entrepreneur."],
+  ["I have been wearing many hats,", "as a mother raising 2 amazing children across countries, managing a business, relationships and finances, while trying to hold everything together. Eventually, the constant demands took a toll. I went through health challenges, a personal loss and eventually burnout."],
+  ["Upon the advice of my father,", "who has been a Vipassana practitioner for 40 years now, I turned to mindfulness, yogic meditation and coaching. It transformed my life and my work, by bringing a deep sense of calm and balance to my mind, body and energy."],
+  ["Inspired by the benefits,", "I went on to study psychology, spiritual modalities and coaching."],
+  ["What began as a personal journey became my purpose.", "Since 2017, I have been working with leaders and founders who are navigating tough transitions, helping them lead with calm, clarity and confidence through my InnerEdge™ Method."],
+];
+// The words on the InnerEdge iceberg; "|" starts a new line. Then the side of the ice each stands on,
+// how far down, and how far from the middle; both are fractions of the iceberg's height.
+type Word = [string, "left" | "right", number, number];
+const surface: Word[] = [
+  ["Decisions", "left", -0.02, 0.08], ["Actions", "left", 0.05, 0.15], ["Behaviour", "left", 0.12, 0.18], ["Communication", "left", 0.19, 0.22],
+  ["Choices", "right", 0, 0.12], ["Boundaries", "right", 0.075, 0.16], ["Presence", "right", 0.15, 0.22],
+];
+const beneath: Word[] = [
+  ["Nervous|System State", "left", 0.37, 0.29], ["Limiting Beliefs", "left", 0.5, 0.24], ["Identity", "left", 0.595, 0.26], ["Self-Worth", "left", 0.69, 0.28],
+  ["Past Setbacks", "left", 0.78, 0.2], ["Conditioning", "left", 0.87, 0.24], ["Unspoken Needs", "left", 0.96, 0.12],
+  ["Hidden Fears", "right", 0.42, 0.28], ["Emotional Load", "right", 0.53, 0.25], ["Mental Noise", "right", 0.64, 0.26], ["Core Values", "right", 0.75, 0.23], ["Internalised|Pressure", "right", 0.86, 0.13],
+];
+// The lines on each article's cover picture; the second part is the one highlighted there.
+const quotes = [
+  ["", "When you enter the year calm, the year meets you halfway."],
+  ["At some point, ambition is no longer enough.", "You need a vision that feels good in your bones."],
+  ["The life that once felt right can become uncomfortable—", "not because you failed, but because you’ve grown."],
+];
+// Articles: a photo of Mallika for each.
+const portraits = [
+  ["mallika-rao-thinking", "Mallika Rao at her laptop, chin on hand, thinking"],
+  ["mallika-rao-window", "Mallika Rao looking out of a window"],
+  ["mallika-rao-garden", "Mallika Rao smiling in a garden"],
+];
+---
+<Layout title="Executive & High Performance Leadership Coaching | Mallika Rao" description="Executive coaching for ambitious leaders and founders in tough transitions. Release overwhelm and lead with calm, clarity and confidence with Mallika Rao." path="/">
+  <main id="top" class="pt-[4.5rem] lg:pt-0">
+    {/* 1. Hero: the live site's full-screen photo, as clear as there: only the side with the words is shaded, and the foot under the logos. On phones and tablets the photo sits above the longer text and fades into it. */}
+    <section class="relative isolate flex min-h-[calc(100svh-4.5rem)] flex-col justify-end overflow-hidden bg-night text-white lg:min-h-[100svh]">
+      <img
+        src={images.hero}
+        srcset={`${images.hero} 980w, ${images.heroLarge} 2560w`}
+        sizes="(max-width: 767px) 210vw, (max-width: 1023px) 100vw, 100vw"
+        alt="Mallika Rao, executive coach"
+        width={2560}
+        height={1707}
+        fetchpriority="high"
+        class="settle origin-bottom lg:origin-center absolute inset-x-0 top-0 -z-20 h-[31rem] w-full object-cover object-[68%_top] lg:h-full lg:object-[46%_12%] [filter:contrast(1.045)_saturate(1.04)]"
+      />
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 h-[31.1rem] bg-gradient-to-t from-night from-5% via-night/60 via-35% to-transparent to-60% lg:h-full lg:bg-[linear-gradient(90deg,rgb(3_24_28/0.88),rgb(4_29_32/0.73)_36%,rgb(4_29_32/0.62)_48%,rgb(4_28_30/0.03)_60%,transparent_75%)]" />
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 -z-10 hidden h-32 bg-gradient-to-b from-night/70 to-transparent lg:block" />
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 hidden h-56 bg-gradient-to-t from-night/95 from-10% via-night/70 via-50% to-transparent lg:block" />
+      <div class="mx-auto w-full max-w-[72rem] px-5 pb-9 pt-[19.5rem] lg:my-auto lg:pb-6 lg:pt-20 lg:[@media(max-height:46rem)]:pb-2">
+        <div class="max-w-[34rem]">
+          <h1 class="t-title !whitespace-nowrap max-md:!text-[min(1.9rem,6.3vw)] lg:max-xl:!text-[2.45rem]">Executive &amp; High Performance <br />Leadership Coaching</h1>
+          <p class="mt-5 max-w-[31rem] t-lead text-white/85">Perhaps you have been working hard, but it is not getting any easier. I help you release overwhelm, reclaim your time and peace by creating high performance systems for success through my The <span class="whitespace-nowrap">InnerEdge™ Method.</span></p>
+          <a href={clarityCall} target="_blank" rel="noopener" class="btn mt-8 w-full !rounded-md !px-7 !text-[0.9rem] uppercase sm:w-auto">Book a Clarity Call</a>
+          <p class="mt-3.5 text-pretty text-sm leading-relaxed text-white/80">Personal, company, or employer-sponsored invoicing available. <span class="block">Strict confidentiality guaranteed.</span></p>
+        </div>
+      </div>
+      {/* 2. Client logos: white, on the darkened foot of the photo, with thin dividers. */}
+      <ClientLogos />
+    </section>
+
+    {/* 3. CALM protocol sign-up: white, on the page grid. On wide screens the photo is exactly as tall as the text beside it. */}
+    <section id="calm" class="bg-white py-12 md:py-20 lg:py-24">
+      <div class={`${wrap} grid gap-9 lg:grid-cols-2 lg:gap-20`}>
+        <div class="relative">
+          <img src={`${uploads}/2025/01/img1.jpeg`} alt="Mallika Rao meditating in a garden" width={1080} height={1080} loading="lazy" sizes="auto, (min-width: 64rem) 576px, 100vw" class="aspect-[5/4] w-full rounded-md object-cover object-[center_60%] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" />
+        </div>
+        <div>
+          <h2 class="t-h2 text-heading"><span class="block leading-none lg:-mt-1">Join</span><span class="figure mb-6 mt-5 block text-deep">14K+</span> leaders and founders to access proven tools and strategies you need for building sustainable success and high-performance.</h2>
+          <p class="mt-5 text-balance t-lead">Simple mindset shifts and practical tools to find calm in the chaos.</p>
+          <form id="calm-form" class="mt-8">
+            <label for="calm-email" class="block text-sm font-semibold text-heading">Your email</label>
+            <input id="calm-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" class="mt-1 min-h-13 w-full rounded-md border border-deep/30 bg-white px-4 text-base text-heading placeholder:text-body/80 hover:border-deep/60 focus:border-deep focus:outline-none focus:ring-4 focus:ring-deep/15" />
+            <button disabled class="btn mt-3 min-h-13 w-full !rounded-md !text-[0.9rem] uppercase">Access Free CALM Protocol</button>
+          </form>
+          <p id="calm-done" role="status" class="font-semibold text-deep not-empty:mt-4"></p>
+        </div>
+      </div>
+    </section>
+
+    <Composed />
+
+    {/* 4. Testimonial */}
+    <ClientQuote page="home" place={0} heading="Here is what the clients are saying" client="Major Venkatesh Bhaskar" name="Maj. Venkatesh Bhaskar" image="/images/venkatesh-bhaskar.webp" role="Senior Director, L&T, India" story>“Working with Mallika was a genuinely life-changing experience that helped me break through and finally achieve long-standing personal goals. She met me exactly where I was and brought concrete tools, structured processes, and clear action plans that <span class="marked">built lasting growth and resilience.</span> I highly recommend her as a trustworthy, insightful transformation coach.”</ClientQuote>
+
+    {/* 5. The crossroads, in one screen on computers. Left: one road splits into the three transitions.
+        Right: a sunrise in the brown of the brush circle. The seven signs are the rays around the turning point.
+        On computers the scene holds still while the visitor scrolls: the sun rises and the signs appear one by one. */}
+    <section class="crossroads @container overflow-clip bg-white">
+      <div class="scene">
+      <div class="roadside">
+        <h2 class="big text-heading">Navigating <span class="whitespace-nowrap">high-stakes</span> transitions as a leader</h2>
+        <p class="mt-3 text-pretty t-lead">You’ve held everything together for years—career, family, leadership, and expectations.</p>
+        <p class="mt-2 text-pretty t-lead text-heading">Now you’re standing at a crossroads:</p>
+        <div class="roads">
+          <svg aria-hidden="true" viewBox="0 0 100 300" preserveAspectRatio="none" fill="none">{["road", "line"].map((c) => <path class={c} d="M0 150H12C62 150 48 50 100 50M0 150H100M12 150C62 150 48 250 100 250" />)}</svg>
+          <ul>
+            {transitions.map(([lead, text]) => <li><h3>{lead}</h3><p>{text}</p></li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="dawn">
+        <p class="slipping">Composed on the outside. <br /><em>Quietly depleted on the inside.</em></p>
+        <ul class="rays">
+          {slipping.map((x, i) => {
+            const angle = ((166 - i * (152 / 6)) * Math.PI) / 180;
+            return <li class:list={[i < 3 && "west", i > 3 && "east"]} style={`--x: ${Math.cos(angle).toFixed(3)}; --y: ${Math.sin(angle).toFixed(3)}; --a: ${(-angle).toFixed(3)}rad`}><span>{x}</span></li>;
+          })}
+        </ul>
+        <p class="sun"><span>This isn’t a “phase.”<br />It’s a turning point.</span></p>
+      </div>
+      </div>
+    </section>
+    <section class="bg-white px-5 pb-14 pt-4 text-center md:pb-16 md:pt-6">
+      <p class="mx-auto max-w-[44rem] big text-heading">An invitation to step into the next version of who you’re becoming.</p>
+      <p class="mx-auto mt-4 max-w-[46rem] text-balance t-lead">It is possible to find peace and joy without compromising what you have built.</p>
+      <p class="mx-auto mt-1 max-w-[46rem] text-balance t-lead text-heading">1100+ Leaders and Entrepreneurs found calm in chaos, I will show you how.</p>
+    </section>
+
+    {/* 6. Testimonial */}
+    <ClientQuote page="home" place={1} heading="Here is what the clients are saying" client="Ajit Jagannathan" role="Co-Founder, My Perfect Fit Group & Leaf Water, India" story>“I was overwhelmed by high work pressure and my productivity was plummeting, spilling over into every area of my life. Mallika’s High Performance Coaching helped me cut through the chaos and rebuild <span class="marked">calm, clarity, and renewed confidence</span> in how I led both myself and my team. The shift was so visible that my wife and my team noticed it almost immediately. I am now far more focused, decisive, and finally enjoying a work-life balance I didn’t have before.”</ClientQuote>
+
+    {/* 7. My story: the photo and the whole text on one screen. The chapters light up one after another as the visitor scrolls. */}
+    <section class="story bg-white">
+      <div class="tale">
+        <div class="frame"><img src={`${base}/images/mallika-rao-steps.webp`} alt="Mallika Rao sitting on steps, smiling and looking up" width={940} height={1600} loading="lazy" sizes="auto, (min-width: 64rem) 470px, (min-width: 48rem) 40vw, 100vw" /></div>
+        <div class="telling">
+          <h2 class="big text-heading">My Story</h2>
+          {story.map(([lead, rest]) => <p><span>{lead}</span>{" "}{rest}</p>)}
+        </div>
+      </div>
+    </section>
+    {/* The photo fades into white on the left, so the words sit on a plain background. */}
+    <section class="relative isolate overflow-clip bg-white lg:flex lg:min-h-[38rem] lg:items-center">
+      <img src={`${uploads}/2020/05/about-mallika-header-inner.jpg`} alt="Mallika Rao with a cup of coffee" width={1920} height={800} loading="lazy" class="inner-photo aspect-[4/3] w-full object-cover object-right lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:aspect-auto lg:h-full lg:w-[62%] lg:object-[82%_50%] 2xl:object-right" />
+      <div class={`${wrap} w-full pb-14 pt-8 md:pb-16 lg:py-14`}>
+        <div class="max-w-[38rem] lg:max-w-[27.5rem] xl:max-w-[31rem]">
+          <p class="big text-balance italic text-deep">It is your inner world that creates the outer world.</p>
+          <p class="mt-5 text-pretty t-lead">If you are at a crossroads in your life personally or professionally and feeling stressed and overwhelmed, I can help you reclaim your peace of mind, time &amp; achieve your goals. Together we will turn this breakdown into a breakthrough to create a life and career that feels as good as it looks.</p>
+          <a href={clarityCall} target="_blank" rel="noopener" class="btn btn-green mt-7 !rounded-md !text-[0.9rem] uppercase">Book a Clarity Call</a>
+          <p class="mt-3.5 text-pretty text-sm leading-relaxed">Personal, company, or employer-sponsored invoicing available. <span class="block">Strict confidentiality guaranteed.</span></p>
+        </div>
+      </div>
+    </section>
+
+    {/* 8. Testimonial */}
+    <ClientQuote page="home" place={2} heading="Here is what they are saying" client="Hriday" name="Hriday Bharadwaj" role="Actor, Co-Founder & CEO, Wenalytics, USA" story>“I was trying to rope-walk two demanding careers—acting in films while scaling a tech startup with a global footprint—at the exact same time my personal life needed sorting out. It was the toughest period of my life, and my mind was cluttered with competing priorities. In just three to four sessions with Mallika, I was able to step back, see the clutter objectively, and <span class="marked">make faster, sharper decisions.</span> I regained my momentum and moved forward with real clarity.”</ClientQuote>
+
+    {/* 9. What brings leaders into the room: tick what feels true, and carry it into the contact form. */}
+    <section class="overflow-clip bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="big text-heading">What brings leaders into the room.</h2>
+        <div id="moments" class="mt-3">
+          <p class="t-lead"><span class="font-semibold text-ember-dark">Select what applies to you.</span></p>
+          <ul class="situations">
+            {situations.map((s) => (
+              <li>
+                <fieldset>
+                  <legend><h3>{s.title}</h3></legend>
+                  {s.points.map((p) => (
+                    <label>
+                      <input type="checkbox" value={p} />
+                      <svg class="tick" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4.500 3.600C10 2.700 16 3 20.300 3.900C21 9 20.900 15 20 20.400C15 21 9 21.200 3.800 20.300C3 15 3.200 9 4.100 2.900" stroke-width="1.700" />
+                        <path class="mark" pathLength="1" d="M6.500 12.500L11 17L22.500 2.500" stroke-width="3" />
+                      </svg>
+                      <span>{p.split(/(\S+-\S+)/).map((t, k) => (k % 2 ? <b>{t}</b> : t))}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </li>
+            ))}
+          </ul>
+          <div class="next">
+            <p role="status" id="moments-count"></p>
+            <a href="#contact" class="btn !rounded-md !text-[0.9rem] uppercase">Let’s talk about it</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Testimonial */}
+    <ClientQuote page="home" place={3} client="Tomasz Walczak" role="Director, Greengold Animation, Poland" long>“I have been able to find relief from overwhelm, <span class="marked whitespace-nowrap">reclaim work-life balance</span> once again. Meditation has become my daily practice now.”</ClientQuote>
+
+    {/* 10. Capacity: the word is a vessel that fills with water as it scrolls into view. 11. Testimonial */}
+    <section class="overflow-clip bg-white pb-16 pt-14 text-center md:pb-24 md:pt-20">
+      <p class="px-5"><span class="big mx-auto block max-w-[46rem] text-balance text-heading">Most struggles high achievers experience are not about capability.</span> <span class="big mt-5 block md:mt-6">They are about</span> <span class="vessel font-serif italic">capacity.</span></p>
+    </section>
+    <ClientQuote page="home" place={4} heading="Hear it from the high achievers" client="Suresh Dara" role="Executive Vice President, iMark Developers, India" story>“During a brutal stretch of setbacks, I was dealing with severe stress &amp; my confidence was completely shaken. Working through Mallika’s structured coaching program helped me process those difficult times, <span class="marked">rebuild my self-belief, and regain my health and footing.</span> I started a fresh chapter with calm confidence—and today I hold a senior executive role in a corporate firm. Choosing to work with her during my hardest transition was one of the best decisions I’ve made.”</ClientQuote>
+
+    {/* 12. InnerEdge Coaching: what lies beneath the surface, and beside it the six things the work builds. */}
+    <section class="@container overflow-clip bg-white pb-14 md:pb-16">
+      <h2 class={`${wrap} big text-balance pb-5 pt-12 text-center text-heading md:pb-7`}>The work we do in InnerEdge™ Coaching</h2>
+      <div class="edge">
+        {/* The words stand around the ice. Clear water follows the pointer; the script keeps it at --lx, --ly. */}
+        <div id="ice" class="ice">
+          <img src={`${base}/images/iceberg.webp`} alt="An iceberg: most of it lies below the surface" width={770} height={1222} loading="lazy" sizes="auto, (min-width: 64rem) 28vw, (min-width: 40rem) 360px, 200px" />
+          <div class="mist" aria-hidden="true"></div>
+          <div class="sea" aria-hidden="true"><i class="beams"></i><i class="ripples"></i><i class="ripples slow"></i>{[12, 31, 58, 74, 90].map((x, i) => <i class="bubble" style={`left: ${x}%; --s: ${[5, 8, 4, 7, 5][i]}px; --d: ${-i * 3.1}s`}></i>)}</div>
+          <div class="waves" aria-hidden="true"><i></i><i></i></div>
+          <p class="tag up">Above the surface</p>
+          <ul class="up">{surface.map(([w, side, y, k]) => <li class={side} style={`--at: ${y}; --k: ${k}`}><span>{w}</span></li>)}</ul>
+          <p class="tag down">Beneath the surface</p>
+          <ul class="down">{beneath.map(([w, side, y, k]) => <li class={side} style={`--at: ${y}; --k: ${k}`}><span>{w.split("|").map((x, i) => <>{i > 0 && <br />}{x}</>)}</span></li>)}</ul>
+        </div>
+        <ul class="six">
+          {capacities.map(([name, builds, text], i) => (
+            <li>
+              <h3><span class="c">{name[0]}<svg viewBox="0 0 100 100" aria-hidden="true">{i ? <use href="#letter-c" /> : <path id="letter-c" d={letterC} />}</svg></span>{name.slice(1)}</h3>
+              <p><b>{builds}</b>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="rewire">Most people try to fix what’s above the surface. <b>We rewire what’s beneath it</b>—so your decisions, boundaries, and energy shift naturally.</p>
+      </div>
+    </section>
+
+    {/* Testimonial */}
+    <ClientQuote page="home" place={5} client="Vivek Thiruvengadam" role="Founder, QubitFit, India" story>“As an entrepreneur and startup owner, juggling business growth, family, and personal priorities was pushing my stress to a point where it showed up in every action—including at home. I decided I needed to get my mindset and energy under control before it cost me more. Within weeks of practicing Mallika’s frameworks, I gained far greater clarity in my decision-making across both business and personal life. Today I show up <span class="marked">steadier, calmer, and noticeably more present</span> with my family.”</ClientQuote>
+
+    {/* 13. Ways to work with me: three simple cards, each a photo, a title, a few lines and one button. */}
+    <section class="overflow-clip bg-white py-14 md:py-16">
+      <div class={wrap}>
+        <h2 class="big text-center text-heading">Ways to work with me</h2>
+        <ul class="ways">
+          {services.map((s, i) => {
+            const [kind, text, button] = offers[i];
+            return (
+              <li id={serviceId(s.title)}>
+                <div class="photo"><img src={serviceImages[i]} alt="" width={500} height={500} loading="lazy" sizes="auto, (min-width: 48rem) 30vw, 88vw" /></div>
+                <h3>{withTm(s.title)}</h3>
+                <p class="kind">{kind}</p>
+                <p>{text}</p>
+                <a href={servicePages[i]} class="btn !rounded-md !text-[0.9rem] uppercase md:max-lg:!px-3 md:max-lg:!text-[0.78rem]">{button}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+
+    {/* Testimonial */}
+    <ClientQuote page="home" place={6} client="Premanth Kundurthi - PK" name="Premanth Kundurthi" role="Founder & CEO, PremarK Group, India" story>“I came to Mallika during a period where stress, low motivation, and a lost sense of direction were draining my energy daily. In our very first session, she helped me pinpoint exactly what was depleting me, release the emotional blockages holding me back, and reconnect with my vision. Her holistic mind-body approach left me feeling <span class="marked">calmer, clearer, and genuinely grounded</span> after weeks of running on empty. If you’re a leader navigating overwhelm and looking for direction, she creates a safe, high-impact space to reset.”</ClientQuote>
+
+    {/* 14. FAQs */}
+    <Faqs items={await faqsFor("home", faqs)} />
+
+    {/* Testimonial */}
+    <ClientQuote page="home" place={7} client="Sridevi Ashokumar" image="/images/sridevi-ashokumar.webp" role="Technology Delivery Leader, Digital Security @ ANZ" story>“Mallika brought a rare, structured blend of mindfulness, nervous system regulation, and practical coaching that helped untangle that pressure of leadership transition. What sets her apart is she does not indulge in judgment and creates a safe space. Her deep expertise and steady presence gave me a grounded way to <span class="marked">restore calm, confidence, and clarity</span> in my daily leadership. I wholeheartedly recommend her to any professional ready to overcome burnout from the inside out.”</ClientQuote>
+
+    {/* 15. Articles: Mallika's own lines, one highlighted at a time. The highlight follows the pointer, or the scroll on phones. Section 16, Let's Connect, is the site footer. */}
+    <section class="overflow-clip bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <div class="flex flex-wrap items-end justify-between gap-x-4">
+          <h2 class="big text-heading">Articles</h2>
+          <a href="/blog/" class="py-2 font-semibold underline underline-offset-4 text-deep hover:text-ember-dark">View all articles</a>
+        </div>
+        <ul class="lines">
+          {articles.map((a, i) => (
+            <li class:list={{ on: i === 0 }}>
+              <div class="pic"><img src={`${base}/images/${portraits[i][0]}.webp`} alt={portraits[i][1]} width={1200} height={800} loading="lazy" sizes="auto, (min-width: 48rem) 30vw, 90vw" /></div>
+              <blockquote><p>{quotes[i][0]} <mark>{quotes[i][1]}</mark></p><footer>— Mallika Rao</footer></blockquote>
+              <h3><a href={`/experiences/${a.slug}/`}>{a.title}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></a></h3>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>
+
+<style>
+  /* Type below the hero: one typeface at regular weight, in seven sizes. Clients speak in italics; key words are bold. */
+  main { --font-serif: var(--font-sans); --t-42: clamp(1.75rem, 3.4vw, 2.625rem); --t-36: clamp(1.5rem, 2.9vw, 2.25rem); --t-30: clamp(1.35rem, 2.4vw, 1.875rem); --t-24: clamp(1.25rem, 1.9vw, 1.5rem); --t-18: 1.125rem; }
+  section:not(:first-child) :is(.t-h2, .t-lead) { font-weight: 400; }
+  section:not(:first-child) .t-lead { font-size: var(--t-18); line-height: 1.6; }
+  .big { font-size: var(--t-42); line-height: 1.3; font-weight: 400; text-wrap: balance; }
+  .figure { font-size: clamp(4.5rem, 8vw, 6.75rem); line-height: 0.95; letter-spacing: -0.03em; font-weight: 400; text-indent: -0.085em; /* takes out the space left of the figure 1 */ }
+
+  /* Crossroads */
+  /* The next section covers the last 2px, where the sun would leave a hairline. */
+  .crossroads + section { position: relative; margin-top: -2px; }
+  .roadside { --edge: 1.25rem; padding: 3rem var(--edge) 2.5rem; }
+  .roads { position: relative; display: grid; padding-left: 3.25rem; margin-top: 0.6rem; }
+  /* The road comes in from the edge of the screen. */
+  .roads svg { position: absolute; top: 0; left: calc(var(--edge) * -1); width: calc(3.25rem + var(--edge)); height: 100%; overflow: visible; }
+  .roads path { stroke: #a9470b; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .roads .road { stroke: #f4e1d5; stroke-width: clamp(0.8rem, 1.6vw, 1.75rem); }
+  .roads ul { display: grid; grid-auto-rows: 1fr; }
+  .roads li { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0.6rem 0 0.6rem 1.1rem; }
+  .roads li::before { content: ""; position: absolute; left: -0.4rem; top: calc(50% - 0.4rem); width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #a9470b; box-shadow: 0 0 0 0.3rem #f4e1d5; }
+  .roads h3 { font-size: 1.3rem; line-height: 1.3; color: var(--color-deep); }
+  .roads p { margin-top: 0.2rem; line-height: 1.5; text-wrap: pretty; }
+
+  /* Dawn, in the brown of the brush circle. */
+  .dawn { container-type: inline-size; position: relative; display: flex; flex-direction: column; align-items: center; padding: 2.75rem 1.25rem 0; overflow: clip; color: var(--color-heading); /* Plain white behind the words; the glow stays close to the sun. */ }
+  .dawn::after { content: ""; position: absolute; z-index: 1; inset: auto 0 -1px; height: 2.5rem; background: linear-gradient(rgb(255 255 255 / 0), #fff calc(100% - 4px)); }
+  .slipping { max-width: 34rem; font-size: var(--t-30); line-height: 1.3; text-align: center; text-wrap: balance; }
+  .rays { margin: 1.25rem 0 2rem; text-align: center; font-size: 1.1875rem; font-weight: 500; line-height: 1.3; color: var(--color-ink); }
+  .rays li { padding: 0.45rem 0; text-wrap: balance; }
+  .sun { --r: 9.5rem; position: relative; margin-top: auto; display: grid; place-items: end center; width: calc(var(--r) * 2); height: var(--r); padding-bottom: 2.6rem; border-radius: 99rem 99rem 0 0; background: linear-gradient(#a9470b, #c8703a); box-shadow: 0 0 0 calc(var(--r) * 0.09) rgb(169 71 11 / 0.16), 0 0 calc(var(--r) * 0.3) rgb(169 71 11 / 0.2); color: #fff; text-align: center; font-weight: 700; font-size: calc(var(--r) * 0.142); line-height: 1.3; }
+
+  @media (min-width: 64rem) {
+    .scene { display: grid; grid-template-columns: 1fr 1fr; min-height: min(100svh - 4.5rem, 72rem); }
+    .roadside { --edge: max(1.25rem, 50cqw - 34.75rem); display: flex; flex-direction: column; padding: clamp(0.75rem, 5svh, 4.5rem) 1.5rem clamp(0.75rem, 3svh, 3rem) var(--edge); }
+    .crossroads .big { font-size: clamp(1.75rem, 5svh, 2.5rem); line-height: 1.2; }
+    .crossroads .roadside .t-lead { font-size: clamp(1rem, 2.2svh, 1.4rem); line-height: 1.45; }
+    .roads { flex: 1; margin-top: clamp(0.3rem, 1.5svh, 1.5rem); }
+    .roads li { padding-block: 0.1rem; }
+    .roads h3 { font-size: clamp(1.12rem, 3svh, 1.95rem); line-height: 1.25; }
+    .roads p { font-size: clamp(0.94rem, 2.15svh, 1.25rem); line-height: 1.42; }
+    .dawn { padding-top: 1.25rem; }
+  }
+  @media (min-width: 64rem) and (min-height: 62rem) { .crossroads .big { font-size: 3.25rem; } }
+  @media (min-width: 64rem) and (max-width: 72rem) {
+    .crossroads .big { font-size: 1.85rem; }
+    .crossroads .roadside .t-lead { font-size: 1rem; }
+    .roads h3 { font-size: 1.2rem; }
+    .roads p { font-size: 0.95rem; }
+  }
+  @container (min-width: 36rem) {
+    /* --reach is where the words start, --up how far the middle of the sun is above the horizon. */
+    .rays, .sun { --reach: min(32cqw, 38svh, 55svh - 8.6rem, 25rem); --up: calc(var(--reach) * 1.1); }
+    .slipping { margin-block: auto; }
+    .dawn::after { height: 2.5rem; }
+    .rays { position: absolute; z-index: 1; left: 50%; bottom: var(--up); margin: 0; font-size: clamp(1.0625rem, 2.65cqw, 1.4rem); }
+    .rays li { padding: 0; }
+    .rays li::before { content: ""; position: absolute; left: calc(var(--x) * var(--reach) * 0.89 - var(--reach) * 0.05); bottom: calc(var(--y) * var(--reach) * 0.89 - 1.5px); width: calc(var(--reach) * 0.1); height: 3px; border-radius: 3px; background: #a9470b; rotate: var(--a); }
+    .rays span { position: absolute; left: calc(var(--x) * var(--reach)); bottom: calc(var(--y) * var(--reach)); width: 7.6em; translate: -50% 0; text-wrap: balance; }
+    .rays .west span { translate: -100% 50%; text-align: right; }
+    .rays .east span { translate: 0 50%; text-align: left; }
+    .sun { --r: calc(var(--reach) * 0.74); /* top margin: room for the words above the sun; bottom: the part below the horizon */ height: calc(var(--r) * 2); flex: none; margin: calc(var(--reach) - var(--r) + 3.75rem) 0 calc(var(--up) - var(--r)); padding: 0; place-items: center; border-radius: 50%; background: linear-gradient(#a9470b 10%, #c8703a 80%); }
+  }
+
+  @media (min-width: 40.01rem) and (max-width: 63.99rem) { .slipping { margin-bottom: 2rem; } }
+
+  /* Phones: the signs are a list, and the sun is a full circle with its seven rays below them. */
+  @media (max-width: 40rem) {
+    .roadside { padding-bottom: 0.5rem; }
+    .dawn { padding-top: 2rem; }
+    .slipping { font-size: min(var(--t-30), 5.4vw); }
+    .rays { margin: 0.75rem 0 3.5rem; }
+    .rays li { padding: 0.35rem 0; }
+    .sun { --r: min(7.75rem, 33vw); flex: none; height: calc(var(--r) * 2); margin-bottom: calc(var(--r) * 0.3); padding: 0; place-items: center; border-radius: 50%; background: linear-gradient(#a9470b 10%, #c8703a 80%); }
+    .sun::before { content: ""; position: absolute; inset: calc(var(--r) * -0.36); border-radius: 50%; background: repeating-conic-gradient(from -177.93deg, #a9470b 0 1.2deg, transparent 0 25.333deg); mask: radial-gradient(closest-side, transparent 86%, #000 86.5% 99%, transparent), linear-gradient(#000 50%, transparent 0); mask-composite: intersect; }
+    .dawn::after { height: 1.25rem; }
+    .crossroads + section { padding-top: 1.75rem; }
+    /* As on computers, the sunrise holds still while the visitor scrolls. The script adds .holds when it fits the screen. */
+    .holds .dawn { position: sticky; top: 4rem; min-height: calc(100svh - 4rem); padding-top: clamp(0.75rem, 3svh, 2rem); }
+    .holds .slipping { font-size: clamp(1.1rem, 3.3svh, 5.4vw); }
+    .holds .rays { margin: auto 0; font-size: clamp(1rem, 2.6svh, 1.25rem); }
+    .holds .rays li { padding: clamp(0.1rem, 0.7svh, 0.45rem) 0; }
+    .holds .sun { --r: min(7.75rem, 33vw, 16svh); margin-top: calc(var(--r) * 0.4); }
+    .holds::after { content: ""; display: block; height: 80svh; }
+  }
+
+  /* Sunrise. The script below sets --rise on the sun and --show on each sign, from 0 to 1. Without it, everything simply shows. */
+  .sun { transform: translateY(calc((1 - var(--rise, 1)) * 120%)); }
+  .rays li { opacity: var(--show, 1); }
+  .rays span { transform: translate(calc(var(--x) * (1 - var(--show, 1)) * -1.5rem), calc(var(--y) * (1 - var(--show, 1)) * 1.5rem)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sun { transition: transform 0.35s ease-out; }
+    .rays li { transition: opacity 0.35s ease-out; }
+    .rays span { transition: transform 0.35s ease-out; }
+  }
+  @media (min-width: 64rem) and (min-height: 41rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .crossroads::after { content: ""; display: block; height: 100svh; }
+    .scene { position: sticky; top: 4.5rem; }
+  }
+
+  /* My story: --lit runs from 0 to 1 for each chapter; without the script everything is simply dark and readable. */
+  .tale { display: grid; gap: 2rem; max-width: 72rem; margin: 0 auto; padding: 3.5rem 1.25rem; }
+  .frame { overflow: hidden; border-radius: 0.5rem; aspect-ratio: 4 / 5; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; scale: calc(1.1 - 0.1 * var(--near, 1)); transform-origin: 50% 25%; }
+  .telling p { margin-top: 1.1rem; font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; color: color-mix(in srgb, #3f4d50 calc(var(--lit, 1) * 100%), #6b7875); }
+  .telling span { font-weight: 600; color: color-mix(in srgb, var(--color-deep) calc(var(--lit, 1) * 100%), #617a75); }
+  .telling p:last-child span { background: linear-gradient(#fce2a0, #fce2a0) no-repeat 0 88% / calc(var(--gold, 1) * 100%) 42%; }
+  @media (min-width: 48rem) {
+    .tale { grid-template-columns: 5fr 7fr; align-items: center; gap: clamp(2rem, 4.5vw, 4.5rem); }
+    .frame { aspect-ratio: 2 / 3; }
+    .telling { text-align: center; }
+    .telling p { text-wrap: balance; }
+  }
+  @media (min-width: 64rem) {
+    .tale { grid-template-columns: auto 1fr; min-height: calc(100svh - 4.5rem); padding-block: 2rem; }
+    .frame { height: clamp(32rem, 100svh - 9.5rem, 44rem); }
+    .telling p { margin-top: min(1rem, 1.9svh); font-size: clamp(1rem, 2.25svh, 1.2rem); line-height: 1.6; }
+  }
+  @media (min-width: 64rem) and (min-height: 41rem) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .story::after { content: ""; display: block; height: 75svh; }
+    .tale { position: sticky; top: 4.5rem; }
+  }
+
+  /* InnerEdge. --berg is the ice's height, --sea the waterline (31.2% of the way down the ice). */
+  .edge { --tall: 28rem; --open: 100cqw; }
+  .edge { --berg: min(var(--tall) * 0.92, var(--open) * 0.76); }
+  .ice { --top: calc((var(--tall) - var(--berg)) / 2); --sea: calc(var(--top) + var(--berg) * 0.3118); position: relative; height: var(--tall); overflow: hidden; background: linear-gradient(#fff, #f8fcfc var(--sea), #26808a var(--sea), #0f5764); }
+  .ice img { position: absolute; top: var(--top); left: 50%; translate: -50% 0; height: var(--berg); width: auto; max-width: none; }
+  .mist { position: absolute; inset: var(--sea) 0 0; background: linear-gradient(rgb(38 128 138 / 0.7), rgb(15 87 100 / 0.82)); mask-image: radial-gradient(circle var(--r, 400rem) at var(--lx, 50%) var(--ly, 50%), transparent 30%, #000); }
+  /* Sea water: sunbeams, two sheets of rippling light that drift across each other, a few bubbles, and waves along the surface. */
+  .sea { position: absolute; inset: var(--sea) 0 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 15%, rgb(0 0 0 / 0.5)); }
+  .sea i, .waves i { position: absolute; display: block; }
+  .beams { inset: -10% -20% 0; transform-origin: 50% 0; background: repeating-linear-gradient(102deg, transparent 0 5%, rgb(255 255 255 / 0.16) 8%, transparent 12% 17%, rgb(255 255 255 / 0.1) 19%, transparent 23% 29%); mask-image: linear-gradient(#000, transparent 85%); animation: sway 11s ease-in-out infinite alternate; }
+  .ripples { inset: 0 -420px -420px 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='turbulence' baseFrequency='.0119048 .0214286' numOctaves='1' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -7 0 0 0 .92'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3C/svg%3E"); opacity: 0.17; animation: drift 30s linear infinite; }
+  .ripples.slow { inset: 0 0 -420px -420px; background-position: 130px 90px; opacity: 0.1; animation: drift-back 44s linear infinite; }
+  .bubble { bottom: -12px; width: var(--s); height: var(--s); border: 1px solid rgb(255 255 255 / 0.85); border-radius: 50%; background: rgb(255 255 255 / 0.3); animation: rise 15s var(--d) linear infinite; }
+  .waves { position: absolute; top: calc(var(--sea) - 11px); left: 0; right: 0; height: 26px; overflow: hidden; pointer-events: none; mask-image: linear-gradient(#000 40%, transparent); }
+  .waves i { inset: 0 -260px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='26'%3E%3Cpath d='M0 9C43 0 87 0 130 9S217 18 260 9V26H0Z' fill='%2326808a'/%3E%3Cpath d='M0 9C43 0 87 0 130 9S217 18 260 9' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x; opacity: 0.75; animation: swell 9s linear infinite; }
+  .waves i:first-child { background-position-x: 110px; translate: 0 -3px; opacity: 0.5; animation-duration: 14s; animation-direction: reverse; }
+  @keyframes sway { from { transform: skewX(-5deg); opacity: 0.7; } to { transform: skewX(6deg); } }
+  @keyframes drift { to { transform: translate(-420px, -420px); } }
+  @keyframes drift-back { to { transform: translate(420px, -420px); } }
+  @keyframes swell { to { transform: translateX(-260px); } }
+  @keyframes rise { 10% { opacity: 1; } 80% { opacity: 0.8; } 100% { transform: translate(14px, calc(var(--tall) * -0.72)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sea i, .waves i { animation: none; } .bubble { display: none !important; } }
+  .ice li { font-family: var(--font-serif); line-height: 1.2; white-space: nowrap; color: var(--color-heading); }
+  .ice li span { display: inline-block; }
+  .ice .down span { scale: calc(1 + var(--g, 0) * 0.2); }
+  .ice .left span { transform-origin: 100% 50%; text-align: right; }
+  .ice .right span { transform-origin: 0 50%; }
+  .ice .tag { font-size: 0.95rem; font-weight: 600; line-height: 1.3; color: #2b7365; }
+  .ice .down, .ice .down li { color: #fff; text-shadow: 0 0 8px rgb(10 70 82 / 0.9), 0 0 16px rgb(10 70 82 / 0.7); }
+  .ice .tag.down { color: #fdeecb; }
+  @media (min-width: 40rem) {
+    .edge { --tall: 38rem; }
+    .ice li { position: absolute; top: calc(var(--top) + var(--berg) * var(--at)); }
+    .ice .left { right: min(50% + var(--berg) * var(--k), 100% - 8.5rem); }
+    .ice .right { left: min(50% + var(--berg) * var(--k), 100% - max(8.5rem, 18%)); }
+    .ice .up li { font-size: clamp(1.05rem, 1.35vw, 1.4rem); }
+    .ice .down li { font-size: clamp(1.15rem, 1.6vw, 1.7rem); }
+    .ice .tag { position: absolute; right: 1.5rem; }
+    .ice .tag.up { top: calc(var(--sea) - 1.9rem); }
+    .ice .tag.down { top: calc(var(--sea) + 1.2rem); }
+  }
+  @media (max-width: 39.99rem) {
+    /* Phones: the same picture, smaller. The two labels move to the top and bottom, clear of the words. */
+    .edge { --tall: calc(var(--berg) + 5.5rem); --berg: min(80cqw, 23rem); }
+    .ice { --top: 2.75rem; }
+    .ice li { position: absolute; top: calc(var(--top) + var(--berg) * var(--at)); font-size: min(0.88rem, 3.75cqw); }
+    .ice .down span { font-weight: 500; opacity: calc(0.62 + var(--g, 1) * 0.38); scale: calc(1 + var(--g, 0) * 0.04); }
+    .ice .left { right: min(50% + var(--berg) * var(--k), 100% - 4.25rem); }
+    .ice .right { left: min(50% + var(--berg) * var(--k), 100% - 4.75rem); }
+    .ice .tag { position: absolute; inset-inline: 0; text-align: center; }
+    .ice .tag.up { top: 0.8rem; }
+    .ice .tag.down { bottom: 0.8rem; }
+  }
+
+  /* The six words. Each C is the brushed ring; the typed letter stays underneath for search and screen readers. */
+  @property --turn { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+  .six { display: grid; gap: 1.6rem; padding: 2.25rem 1.25rem 0; }
+  .six h3 { font-size: var(--word, 1.9rem); font-style: italic; font-weight: 400; line-height: 1.1; white-space: nowrap; color: var(--color-heading); }
+  .six .c { position: relative; display: inline-block; width: 0.8em; color: transparent; }
+  .six svg { position: absolute; left: -0.06em; top: 50%; width: 0.94em; height: 0.94em; translate: 0 -49%; fill: #a9470b; transition: --turn 1.1s cubic-bezier(0.45, 0, 0.2, 1), fill 0.3s; mask: conic-gradient(from 48deg, transparent calc(360deg - var(--turn)), #000 0); }
+  .six p { margin-top: 0.45rem; line-height: 1.5; text-wrap: pretty; }
+  .six b { font-weight: 600; color: var(--color-deep); }
+  @media (hover: hover) { .six li:hover svg { fill: var(--color-deep); } }
+  .six .now svg { fill: var(--color-deep); }
+  @media (min-width: 40rem) {
+    .six { grid-template-columns: 1fr 1fr; gap: 2.25rem 2.5rem; max-width: 72rem; margin: 0 auto; }
+  }
+  @media (min-width: 64rem) {
+    .edge { --tall: max(34rem, min(39rem + max(0px, 100cqw - 90rem) * 0.3, 100svh - 13.5rem)); --open: 50cqw; display: grid; grid-template-columns: 1fr 1fr; }
+    .ice { border-radius: 0 0 0.5rem 0; }
+    .six { --word: clamp(1.7rem, 2.35cqw, 3.2rem); align-content: center; gap: clamp(2rem, 6svh, 4rem) clamp(1.25rem, 2.6cqw, 4rem); max-width: none; margin: 0; padding: 0 clamp(1.25rem, 3.4cqw, 6rem) 0 clamp(1.5rem, 4cqw, 6.5rem); }
+    .six p { font-size: clamp(0.95rem, 1.1cqw, 1.5rem); }
+    .ice .tag { font-size: clamp(0.82rem, 1.2cqw, 1.4rem); }
+    .ice .tag.up { top: calc(var(--sea) - 2.3em); }
+  }
+  /* The closing line under the six words. On large screens it shares their column, beside the ice. */
+  .rewire { max-width: 44rem; margin: 2.25rem 1.25rem 0; padding-left: 1.1rem; border-left: 3px solid #e0a021; font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; color: var(--color-heading); }
+  .rewire b { font-weight: 600; color: var(--color-deep); }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .rewire { margin-top: 2.75rem; font-size: 1.4rem; } }
+  @media (min-width: 64rem) {
+    .edge { grid-template-rows: 1fr auto; }
+    .ice { grid-row: 1 / 3; height: auto; min-height: var(--tall); }
+    .six { gap: clamp(1.25rem, 3.4svh, 3.5rem) clamp(1.25rem, 2.6cqw, 4rem); padding-top: 0.5rem; }
+    .rewire { align-self: end; margin: clamp(1.25rem, 3svh, 2.5rem) clamp(1.25rem, 3.4cqw, 6rem) 0.5rem clamp(1.5rem, 4cqw, 6.5rem); font-size: 1.1rem; }
+  }
+  /* Two lines: the size follows the column's width. */
+  @media (min-width: 80rem) { .rewire { max-width: none; margin-right: 1.5cqw; font-size: 1.28cqw; text-wrap: balance; } }
+  .six .dry svg { --turn: 0deg; }
+  @media (prefers-reduced-motion: reduce) { .six svg { transition: none; } }
+
+  /* What brings leaders into the room: every situation is open, and each choice looks like the tick box it is. */
+  .situations { display: grid; gap: 1.6rem 0; margin-top: 1.75rem; }
+  .situations legend { margin-bottom: 0.35rem; font-size: var(--t-24); font-weight: 400; line-height: 1.25; color: var(--color-deep); }
+  .situations label { position: relative; display: flex; align-items: center; gap: 0.75rem; width: fit-content; min-height: 3rem; margin-left: -0.9rem; padding: 0.55rem 1.5rem 0.55rem 0.9rem; border-radius: 1.5rem; cursor: pointer; font-family: var(--font-serif); font-size: 1.1rem; line-height: 1.3; color: var(--color-ink); }
+  .situations label:has(:focus-visible) { outline: 3px solid var(--color-deep); outline-offset: 1px; }
+  .situations input { position: absolute; opacity: 0; }
+  .situations label span { position: relative; text-wrap: balance; }
+  .situations b { font-weight: inherit; white-space: nowrap; }
+  .tick { position: relative; flex: none; stroke: var(--color-deep); }
+  .mark { stroke: var(--color-ember-dark); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s 0.05s, opacity 0.1s; }
+  :checked ~ .tick .mark { stroke-dashoffset: 0; opacity: 1; }
+  @media (hover: hover) { .situations label:hover :not(:checked) ~ .tick .mark { stroke-dashoffset: 0; opacity: 0.3; } }
+  .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; margin-top: 1.75rem; }
+  .next p { font-size: var(--t-24); color: var(--color-heading); }
+  .next p:empty { display: none; }
+  @media (min-width: 40rem) {
+    .situations { grid-template-columns: 1fr 1fr; gap: 1.75rem 2rem; }
+    .next { justify-content: center; margin-top: 2.25rem; }
+  }
+  @media (min-width: 64rem) {
+    .situations { grid-template-columns: repeat(3, 1fr); gap: 2rem 0; margin-top: 2.25rem; }
+    .situations li { padding: 0 1.25rem 0 2rem; border-left: 1px solid rgb(16 93 85 / 0.22); }
+    .situations li:nth-child(3n + 1) { padding-left: 0; border: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mark { transition: none; } }
+
+  /* Ways to work with me: three plain cards. The whole card is the link. */
+  .ways { display: grid; gap: 1.5rem; margin-top: 2rem; color: var(--color-ink); }
+  .ways li { position: relative; display: grid; grid-template-rows: auto auto auto 1fr auto; justify-items: center; padding: 1.25rem 1.25rem 2rem; border-radius: 0.375rem; background: #eef0ef; box-shadow: 0 0.5rem 1.5rem rgb(11 53 54 / 0.07); text-align: center; transition: box-shadow 0.3s; }
+  .photo { width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 0.25rem; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: scale 0.6s; }
+  .ways li:last-child img { object-position: 50% 36%; }
+  .ways h3 { margin-top: 1.5rem; font-size: var(--t-24); font-weight: 400; line-height: 1.25; color: var(--color-heading); }
+  .ways p { max-width: 26rem; margin-top: 0.75rem; line-height: 1.6; text-wrap: pretty; }
+  .ways .kind { margin-top: 0.3rem; font-weight: 600; line-height: 1.4; text-wrap: balance; color: #2b7365; }
+  .ways a { margin-top: 1.5rem; }
+  /* The button must not lift here: a moved button shrinks the link from the card to itself, and the cursor flickers. */
+  .ways a:hover { transform: none; }
+  .ways a::after { content: ""; position: absolute; inset: 0; }
+  @media (hover: hover) {
+    .ways li:hover { box-shadow: 0 0.75rem 2rem rgb(11 53 54 / 0.14); }
+    .ways li:hover img { scale: 1.03; }
+  }
+  @media (min-width: 48rem) {
+    .ways { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 0 clamp(1rem, 2.4vw, 2.25rem); }
+    .ways li { grid-row: 1 / -1; grid-template-rows: subgrid; }
+  }
+  @media (min-width: 64rem) { .ways li { padding: 1.75rem 1.75rem 2.25rem; } }
+  /* Chosen in the menu: the page stops at the card, and a gold line marks it for a moment. */
+  .ways li { scroll-margin-top: 5.75rem; }
+  @media (min-width: 48rem) { .ways li { scroll-margin-top: 10.5rem; } }
+  .ways li:target { animation: chosen 3.5s ease-in; }
+  @keyframes chosen { 0%, 70% { outline: 2px solid #e0a021; outline-offset: 3px; } 100% { outline: 2px solid transparent; outline-offset: 3px; } }
+  @media (prefers-reduced-motion: reduce) { .ways li, .photo img { transition: none; } }
+
+  /* Articles: open columns, each under a photo. The one with .on carries the highlight, a gold line along its photo and a filled arrow. */
+  .lines { display: grid; gap: 2.75rem; margin-top: 1.25rem; }
+  .lines li { position: relative; display: grid; grid-template-rows: auto 1fr auto; color: var(--color-heading); }
+  .pic { position: relative; overflow: hidden; margin-bottom: 1.4rem; aspect-ratio: 3 / 2; border-radius: 0.375rem; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .lines .on img { scale: 1.03; }
+  .pic::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: #f0ac0b; transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .lines .on .pic::after { transform: none; }
+  .lines blockquote { font-size: 1.45rem; font-style: italic; line-height: 1.45; text-wrap: pretty; }
+  .lines mark { background: linear-gradient(#fce2a0, #fce2a0) no-repeat 0 85% / 0% 45%; color: inherit; transition: background-size 0.35s; }
+  .lines .on mark { background-size: 100% 45%; transition: background-size 1s cubic-bezier(0.4, 0.1, 0.3, 1); }
+  .lines footer { margin-top: 0.7rem; font-size: 1rem; color: var(--color-body); }
+  .lines h3 { margin-top: 1.25rem; font-size: var(--t-18); font-weight: 600; line-height: 1.4; color: var(--color-deep); }
+  .lines a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .lines a::after { content: ""; position: absolute; z-index: 1; inset: 0; }
+  .lines a:focus-visible { outline: none; }
+  .lines a:focus-visible::after { outline: 3px solid var(--color-ember); outline-offset: 4px; }
+  .lines svg { flex: none; box-sizing: content-box; padding: 0.65rem; border-radius: 50%; color: var(--color-ember-dark); box-shadow: inset 0 0 0 1.5px currentColor; transition: background 0.35s, color 0.35s, box-shadow 0.35s; }
+  .lines .on svg { background: var(--color-ember-dark); color: #fff; box-shadow: none; }
+  @media (min-width: 48rem) {
+    .lines { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr auto; gap: 0 clamp(1.5rem, 3.5vw, 3.25rem); margin-top: 1.75rem; }
+    .lines li { grid-row: 1 / -1; grid-template-rows: subgrid; }
+    .pic { margin-bottom: 1.6rem; }
+    .lines blockquote { font-size: clamp(1.25rem, 2.1vw, 1.8rem); }
+    .lines h3 { margin-top: 1.75rem; }
+    .lines a { height: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pic img, .pic::after, .lines mark, .lines .on mark, .lines svg { transition: none; } }
+
+  @media (min-width: 64rem) { .inner-photo { max-width: 66rem; mask: linear-gradient(90deg, transparent 2%, #000 34%); } }
+
+  /* Capacity fills like a vessel: three backgrounds cut to the letters. A drifting wave, the water below it, and the empty glass. */
+  @property --drift { syntax: "<number>"; inherits: false; initial-value: 0; }
+  .vessel {
+    --top: calc(var(--level, 0) * 1em); /* set by the script below; without it the word is full */
+    display: block; width: fit-content; margin: 0 auto; padding: 0 0.12em 0.2em; font-size: clamp(3.5rem, 20vw, 16rem); line-height: 1; letter-spacing: -0.01em; color: transparent;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='26' preserveAspectRatio='none' viewBox='0 0 260 26'%3E%3Cpath d='M0 9C43 0 87 0 130 9S217 18 260 9V23H0Z' fill='%232b8c95'/%3E%3C/svg%3E") repeat-x calc(var(--drift) * 1.3em) var(--top) / 1.3em 0.13em,
+      linear-gradient(#2b8c95, #0f5764 1em) no-repeat 0 calc(var(--top) + 0.1em), linear-gradient(#d9ebea, #d9ebea);
+    -webkit-background-clip: text; background-clip: text; animation: lap 7s linear infinite;
+  }
+  @keyframes lap { to { --drift: 1; } }
+  @media (prefers-reduced-motion: reduce) { .vessel { animation: none; } }
+
+  /* Nothing moves while it is off screen. */
+  .ice.away *, .vessel.away { animation-play-state: paused; }
+</style>
+
+<script>
+  // Design proof: the sign-up is not connected to anything yet.
+  const form = document.querySelector<HTMLFormElement>("#calm-form")!;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    form.hidden = true;
+    document.getElementById("calm-done")!.textContent = "Thank you. This is a design proof, so your email was not saved or sent.";
+  });
+  form.querySelector("button")!.disabled = false;
+
+  // What brings leaders into the room: the ticks become the first draft of the visitor's message.
+  const moments = document.getElementById("moments")!;
+  const ticked = () => [...moments.querySelectorAll<HTMLInputElement>("input:checked")];
+  moments.addEventListener("change", () => {
+    const total = ticked().length;
+    document.getElementById("moments-count")!.textContent = total
+      ? `You ticked ${total}. I’ll add ${total === 1 ? "it" : "them"} to your message.`
+      : "";
+  });
+
+  let draft = "";
+  moments.querySelector(".next a")!.addEventListener("click", () => {
+    const message = document.querySelector<HTMLTextAreaElement>("#c-message");
+    // Never overwrite something the visitor wrote or edited.
+    if (!message || (message.value.trim() && message.value !== draft)) return;
+    draft = ticked().length ? `What feels true for me:\n${ticked().map((x) => `• ${x.value}`).join("\n")}\n` : "";
+    message.value = draft;
+  });
+
+  const wide = matchMedia("(min-width: 64rem)");
+
+  // Articles: one line is highlighted at a time, the one pointed at or tabbed to. On phones it is the one in the middle of the screen.
+  const lines = [...document.querySelectorAll<HTMLLIElement>(".lines li")];
+  const mark = (chosen: Element) => lines.forEach((l) => l.classList.toggle("on", l === chosen));
+  lines.forEach((l) => {
+    l.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") mark(l); });
+    l.addEventListener("focusin", () => mark(l));
+  });
+  const stacked = matchMedia("(max-width: 47.99rem)");
+  const middle = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting && stacked.matches) mark(e.target); }), { rootMargin: "-50% 0px -50% 0px" });
+  lines.forEach((l) => middle.observe(l));
+
+  // The water rests while it is off screen.
+  const offstage = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("away", !e.isIntersecting)), { rootMargin: "100px" });
+  document.querySelectorAll(".ice, .vessel").forEach((e) => offstage.observe(e));
+
+  // Each C is painted once, as it comes into view.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const painter = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      painter.unobserve(e.target);
+      setTimeout(() => e.target.classList.remove("dry"), i * 130);
+    }), { rootMargin: stacked.matches ? "0px 0px -24% 0px" : "0px" });
+    document.querySelectorAll(".six li").forEach((li) => { li.classList.add("dry"); painter.observe(li); });
+  }
+
+  // Phones have no pointer, so the word in the middle of the screen answers instead.
+  const nearest = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("now", e.isIntersecting && stacked.matches)), { rootMargin: "-50% 0px -50% 0px" });
+  document.querySelectorAll(".six li").forEach((e) => nearest.observe(e));
+
+  // The clear patch in the misty water. A mouse carries it, a tap places it, and on phones it opens as the page scrolls.
+  const ice = document.getElementById("ice")!;
+  const words = [...ice.querySelectorAll<HTMLLIElement>(".down li")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const light = { x: 0.5, y: 0.1, r: 0.3 }; // fractions of the scene's width, the water's depth and the scene's width
+  const goal = { ...light };
+  let frame = 0;
+  let tour = 0;
+  const paint = () => {
+    frame = 0;
+    const ease = still.matches ? 1 : 0.13;
+    let moving = false;
+    for (const k of ["x", "y", "r"] as const) {
+      light[k] += (goal[k] - light[k]) * ease;
+      if (Math.abs(goal[k] - light[k]) > 0.001) moving = true;
+    }
+    const box = ice.getBoundingClientRect();
+    const sea = (ice.querySelector(".mist") as HTMLElement).offsetTop;
+    const [x, y, r] = [light.x * box.width, light.y * (box.height - sea), light.r * box.width];
+    ice.style.setProperty("--lx", `${x}px`);
+    ice.style.setProperty("--ly", `${y}px`);
+    ice.style.setProperty("--r", `${r}px`);
+    const near = words.map((w) => {
+      const b = w.getBoundingClientRect();
+      const away = Math.hypot(b.left + b.width / 2 - box.left - x, b.top + b.height / 2 - box.top - sea - y);
+      return Math.min(1, Math.max(0, 1.5 - (1.5 * away) / (r * 0.9)));
+    });
+    words.forEach((w, i) => w.style.setProperty("--g", near[i].toFixed(3)));
+    if (moving) frame = requestAnimationFrame(paint);
+  };
+  const shine = (x: number, y: number, r: number) => { Object.assign(goal, { x, y, r }); frame ||= requestAnimationFrame(paint); };
+  const rest = () => (wide.matches ? shine(0.5, 0.42, 0.42) : shine(0.5, 0.45, 0.75));
+  const point = (e: PointerEvent) => {
+    cancelAnimationFrame(tour);
+    const box = ice.getBoundingClientRect();
+    const sea = (ice.querySelector(".mist") as HTMLElement).offsetTop;
+    const depth = (e.clientY - box.top - sea) / (box.height - sea);
+    // Pointing at the part everyone sees lights up everything beneath it.
+    if (depth < 0) shine(0.5, 0.45, 1.3);
+    else shine((e.clientX - box.left) / box.width, depth, wide.matches ? 0.27 : 0.5);
+  };
+  ice.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") point(e); });
+  ice.addEventListener("click", point);
+  ice.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") rest(); });
+  rest();
+  // The first time it is seen on a large screen, the light makes one short dive to show what it does.
+  new IntersectionObserver(([seen], watch) => {
+    if (!seen.isIntersecting) return;
+    watch.disconnect();
+    if (!wide.matches || still.matches) return;
+    let start = 0;
+    const dive = (now: number) => {
+      start ||= now;
+      const t = (now - start) / 4200;
+      if (t >= 1) return rest();
+      shine(0.5 + 0.3 * Math.sin(t * Math.PI * 3), 0.05 + 0.85 * t, 0.24);
+      tour = requestAnimationFrame(dive);
+    };
+    tour = requestAnimationFrame(dive);
+  }, { threshold: 0.6 }).observe(ice);
+  addEventListener("scroll", () => {
+    if (wide.matches || still.matches) return;
+    const box = ice.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > innerHeight) return;
+    // The light opens downwards from the surface, so a word that has cleared stays clear.
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.58 - box.top) / (innerHeight * 0.44)));
+    shine(0.5, 0.05 + p * 0.4, 0.4 + p * 0.9);
+  }, { passive: true });
+
+  // My story: each chapter lights up in turn. While the section is held it follows the scroll; elsewhere, each chapter's own place on the screen.
+  const tale = document.querySelector<HTMLElement>(".tale")!;
+  if (!still.matches) {
+    const story = tale.parentElement!;
+    const frame = tale.querySelector<HTMLElement>(".frame")!;
+    const chapters = [...tale.querySelectorAll<HTMLElement>(".telling p")];
+    const part = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / (to - from))).toFixed(3);
+    let due = false;
+    const light = () => {
+      due = false;
+      const held = getComputedStyle(tale).position === "sticky";
+      const progress = held ? (72 - story.getBoundingClientRect().top) / (story.offsetHeight - tale.offsetHeight) : 0;
+      frame.style.setProperty("--near", part(innerHeight - frame.getBoundingClientRect().top, 0, innerHeight * 0.85));
+      chapters.forEach((c, i) => {
+        const top = innerHeight - c.getBoundingClientRect().top;
+        c.style.setProperty("--lit", held ? i ? part(progress, i * 0.18 - 0.3, i * 0.18 - 0.08) : part(progress, -0.9, -0.4) : part(top, innerHeight * 0.2, innerHeight * 0.42));
+        if (i === chapters.length - 1) c.style.setProperty("--gold", held ? part(progress, 0.62, 0.88) : part(top, innerHeight * 0.3, innerHeight * 0.5));
+      });
+    };
+    const ask = () => { if (!due) { due = true; requestAnimationFrame(light); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    light();
+  }
+
+  // Capacity: the word fills with water as it moves up the screen.
+  if (!still.matches) {
+    const vessel = document.querySelector<HTMLElement>(".vessel")!;
+    let due = false;
+    const pour = () => {
+      due = false;
+      const seen = (innerHeight - vessel.getBoundingClientRect().top) / innerHeight;
+      vessel.style.setProperty("--level", (0.92 * (1 - Math.min(1, Math.max(0, (seen - 0.18) / 0.44)))).toFixed(3));
+    };
+    const ask = () => { if (!due) { due = true; requestAnimationFrame(pour); } };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    pour();
+  }
+
+  // Sunrise: the sun and the seven signs follow the scroll, in both directions.
+  const crossroads = document.querySelector<HTMLElement>(".crossroads");
+  if (crossroads && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const scene = crossroads.querySelector<HTMLElement>(".scene")!;
+    const dawn = crossroads.querySelector<HTMLElement>(".dawn")!;
+    const rays = crossroads.querySelector<HTMLElement>(".rays")!;
+    const sun = crossroads.querySelector<HTMLElement>(".sun")!;
+    const signs = [...rays.children] as HTMLElement[];
+    const step = (value: number, from: number, to: number) => Math.min(1, Math.max(0, (value - from) / (to - from))).toFixed(3);
+    let waiting = false;
+    // Phones: hold the sunrise only where all of it fits. Checked again when the width changes, not when the address bar slides away.
+    const small = matchMedia("(max-width: 40rem)");
+    let width = 0;
+    const fit = () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      scene.classList.toggle("holds", small.matches);
+      if (small.matches && dawn.offsetHeight > parseFloat(getComputedStyle(dawn).minHeight) + 2) scene.classList.remove("holds");
+    };
+    fit();
+    addEventListener("resize", fit);
+    const paint = () => {
+      waiting = false;
+      const view = innerHeight;
+      const held = getComputedStyle(scene).position === "sticky";
+      const box = dawn.getBoundingClientRect();
+      const holds = scene.classList.contains("holds");
+      if (holds) {
+        const room = parseFloat(getComputedStyle(scene, "::after").height);
+        const progress = (64 - (scene.getBoundingClientRect().bottom - room - box.height)) / room;
+        sun.style.setProperty("--rise", step(progress, -0.3, 0.3));
+        signs.forEach((sign, i) => sign.style.setProperty("--show", step(progress, 0.1 + i * 0.1, 0.22 + i * 0.1)));
+      } else if (held || getComputedStyle(rays).position === "absolute") {
+        // Computers: progress through the time the scene is held. Tablets: progress of the sunrise into view.
+        const progress = held
+          ? (72 - crossroads.getBoundingClientRect().top) / (crossroads.offsetHeight - scene.offsetHeight)
+          : (view - box.top - box.height * 0.35) / (box.height * 0.65 + view * 0.12);
+        sun.style.setProperty("--rise", step(progress, -0.25, 0.4));
+        signs.forEach((sign, i) => sign.style.setProperty("--show", step(progress, 0.25 + i * 0.08, 0.35 + i * 0.08)));
+      } else {
+        // Phones: each line appears as it comes into view, and the sun rises last.
+        signs.forEach((sign) => sign.style.setProperty("--show", step(view - sign.getBoundingClientRect().top, view * 0.08, view * 0.2)));
+        sun.style.setProperty("--rise", step(view - box.bottom, sun.offsetHeight * -0.9, view * 0.03));
+      }
+    };
+    const queue = () => { if (!waiting) { waiting = true; requestAnimationFrame(paint); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    paint();
+  }
+</script>

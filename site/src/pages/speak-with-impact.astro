@@ -1,0 +1,610 @@
+---
+// Speak with Impact in the new home page's design. Its words are in src/data/speak.ts and below; the shared look is in service.css.
+// The page is about the voice, so its drawings are all sound waves: shaky at first, then calm, clear and strong. Not in the sitemap.
+import { base } from "@/data/base";
+import { letterC } from "@/data/brushC";
+import { clarityCall, invoicing } from "@/data/inneredge";
+import { site } from "@/data/site";
+import { apply, benefits, comparison, container, contrast, different, familiar, faqs, fit, imagine, included, notFit, objections, options, phases, research, states, tallies } from "@/data/speak";
+import ClientQuote from "@/components/ClientQuote.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import CtaLink from "@/components/CtaLink.astro";
+import EnrolSteps from "@/components/EnrolSteps.astro";
+import Familiar from "@/components/Familiar.astro";
+import Faqs from "@/components/Faqs.astro";
+import { faqsFor, pricesOr } from "@/data/content";
+import Footer from "@/components/Footer.astro";
+import Opening from "@/components/Opening.astro";
+import Tallies from "@/components/Tallies.astro";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/service.css";
+
+const wrap = "mx-auto max-w-[72rem] px-5";
+const title = "Speak with Impact™ Executive Presence Coaching | Mallika Rao";
+const description = "A 12-week 1:1 coaching program for leaders and founders to master leadership communication, executive presence and influence.";
+
+const random = (n: number) => { const x = Math.sin(n * 91.7) * 4373.13; return x - Math.floor(x); }; // the same "random" heights on every build
+const mix = (t: number) => `color-mix(in oklab, #a9470b ${Math.round(t * 100)}%, #7f938c)`;
+
+// The voice across the four phases, as bars of a sound wave: [height 0–1, how brown 0–1].
+const count = 40;
+const waves = [
+  (i: number, t: number) => [0.07 + (0.2 + 0.8 * random(i + 3)) * (1 - t) ** 0.75, t],
+  (i: number, t: number) => [0.07 + (0.16 + 0.24 * t) * Math.abs(Math.sin((i * Math.PI) / 8)), 1],
+  (i: number, t: number) => [0.09 + (0.42 + 0.5 * t) * Math.abs(Math.sin((i * Math.PI) / 10)) ** 1.2, 1],
+  (i: number) => (i % 8 < 7 ? [0.1 + 0.86 * Math.sin((((i % 8) + 1) * Math.PI) / 8) ** 1.5, 1] : [0, 1]), // one voice has become five, each as strong
+].map((bar) => Array.from({ length: count }, (_, i) => bar(i, i / (count - 1))));
+
+// A small wave for each benefit: a crowd of noise that thins to three clear bars, a shaken voice that settles, a voice that rises.
+const small = [
+  (i: number) => (i < 11 ? [0.25 + 0.6 * random(i + 8), 0] : i % 4 === 2 ? [0.95, 1] : [0, 1]),
+  (i: number) => (i < 9 ? [0.2 + 0.8 * random(i + 21), 0] : [0.34, 1]),
+  (i: number) => [0.1 + 0.9 * (i / 23) ** 1.7, i / 23],
+].map((bar) => Array.from({ length: 24 }, (_, i) => bar(i)));
+
+// What each way of learning leaves behind: hardly a sound, a burst that fades, a voice that holds.
+const kinds = [
+  () => [0.09, 0],
+  (i: number) => [0.09 + 0.85 * random(i + 12) * Math.max(0, 1 - i / 15), 0],
+  (i: number) => [0.25 + 0.7 * Math.abs(Math.sin(((i + 0.5) * Math.PI) / 8)), 1],
+].map((bar) => Array.from({ length: 24 }, (_, i) => bar(i)));
+
+// The objections: work that never goes quiet, clutter stripped away from a clear voice, a cost that grows beside one that is paid once.
+const doubts = [
+  (i: number) => [0.45 + 0.5 * random(i + 31), 0],
+  (i: number) => (i % 3 === 1 ? [0.35 + 0.6 * Math.abs(Math.sin((i * Math.PI) / 12)), 1] : [0.14, 0]),
+  (i: number) => (i === 0 ? [0.5, 1] : i < 3 ? [0, 0] : [0.12 + 0.86 * (i / 23) ** 1.5, 0]),
+].map((bar) => Array.from({ length: 24 }, (_, i) => bar(i)));
+
+// What each state does to the voice: it races, it fades out, it never stops, it flares up and shuts down.
+const unsettled = [
+  (i: number) => [0.35 + 0.6 * random(i + 51), i / 23],
+  (i: number) => [0.08 + 0.75 * (1 - i / 23) ** 1.6, 1 - i / 23],
+  (i: number) => [0.42 + 0.12 * Math.sin(i * 1.9), 1],
+  (i: number) => [i < 7 ? 0.65 + 0.35 * random(i + 64) : 0.07, i < 7 ? 1 : 0],
+].map((bar) => Array.from({ length: 24 }, (_, i) => bar(i)));
+
+// The same voice as a line: jagged on the left, one even wave on the right.
+const line = (points: number, at: (t: number, i: number) => [number, number]) => Array.from({ length: points }, (_, i) => `${i ? "L" : "M"}${at(i / (points - 1), i).map((n) => n.toFixed(1)).join(" ")}`).join("");
+const settling = (seed: number) => line(161, (t, i) => {
+  const loose = Math.max(0, 1 - t * 1.7) ** 0.8;
+  return [6 + 184 * t, 24 + loose * 20 * (2 * random(i + seed * 40) - 1) * (i % 2 ? 1 : 0.4) + (1 - loose) * 9 * Math.sin((t - 1) * 26)];
+});
+// A heartbeat that is even until the room gets tense, and then races.
+const racing = line(241, (t) => {
+  const tense = Math.max(0, (t - 0.38) / 0.62), beat = t * 9 + tense ** 1.5 * 13, x = beat % 1;
+  const kick = x < 0.12 ? x / 0.12 : x < 0.24 ? 1 - (x - 0.12) / 0.06 : x < 0.32 ? -1 + (x - 0.24) / 0.08 : 0;
+  return [4 + 592 * t, 46 - kick * (13 + 25 * tense)];
+});
+// Two voices at the moment of an interruption (at 40% of the way): one falls apart, one goes on.
+const collapses = line(161, (t, i) => [600 * t, 40 + (t < 0.4 ? 16 * Math.sin(t * 60) : (1 - (t - 0.4) / 0.6) * 34 * (2 * random(i + 5) - 1))]);
+const carries = line(161, (t) => [600 * t, 40 + 16 * Math.sin(t * 60)]);
+
+const service = {
+  "@context": "https://schema.org", "@type": "Service", name: "Speak with Impact™ 1:1 Executive Coaching", serviceType: "Executive communication coaching",
+  description, url: `${site}/speak-with-impact/`, provider: { "@type": "Person", name: "Mallika Rao", url: `${site}/` },
+  offers: { "@type": "Offer", price: "120000", priceCurrency: "INR", url: `${site}/speak-with-impact/` },
+};
+const { speak: price } = await pricesOr({ speak: "₹1,20,000/-" });
+---
+<Layout title={title} description={description} path="/speak-with-impact/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(service)} />
+  <main id="top" class="service pt-[4.5rem] lg:pt-0">
+    {/* 1. Opening */}
+    <Opening news="speak" logos bar={apply} photo={`${base}/images/mallika-rao-on-stage-green.webp`} alt="Mallika Rao smiling at a lectern, speaking to a seated audience" width={1280} height={943} style="--at: 70% 40%; --at-wide: 50% 0; --at-bar: 50% 0; --wide: min(100vw, 104rem); --right: clamp(-8.5rem, (100vw - 120rem) * 0.2, 0px)">
+      <h1>For Leaders &amp; Founders Who Want to Speak with Impact, Influence &amp; Executive Presence.</h1>
+      <p class="pitch">A 12-week 1:1 coaching program to master leadership communication, executive presence and influence.</p>
+      <CtaLink href={apply} class="mt-6">Apply for Speak with Impact™</CtaLink>
+      <p class="small">Personal, company, or employer-sponsored invoicing available. <span class="block">Strict confidentiality guaranteed.</span></p>
+    </Opening>
+
+    {/* 2. Three benefits, each with its own small sound wave. */}
+    <section class="bg-white py-14 md:py-20">
+      <h2 class="sr-only">3 Key Benefits</h2>
+      <ul class={`${wrap} voices`}>
+        {benefits.map(([name, text], n) => (
+          <li data-seen>
+            <svg class="wave" viewBox="0 0 216 64" aria-hidden="true">{small[n].map(([h, brown], i) => h > 0 && <rect x={i * 9 + 2} y={(32 - h * 31).toFixed(1)} width="4.5" height={(h * 62).toFixed(1)} rx="2.25" style={`--i:${i};fill:${mix(brown)}`} />)}</svg>
+            <h3>{name}</h3>
+            <p set:html={text} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {/* 3. The problem. */}
+    <section class="bg-sage px-5 py-14 text-center md:py-20">
+      <h2 class="mx-auto big text-heading md:whitespace-nowrap">You are only as good as you can communicate.</h2>
+      <p class="mx-auto mt-5 max-w-[50rem] firm">Being technically skilled isn’t enough, you need to be able to communicate and speak for your work!</p>
+      <p class="mx-auto mt-5 max-w-[50rem] firm">The way you communicate determines how you are <strong>perceived, trusted &amp; promoted.</strong></p>
+      <p class="mx-auto mt-5 max-w-[50rem] firm">How would you rate your communication on a scale of 1-10?</p>
+    </section>
+
+    {/* 3b. The numbers. */}
+    <Tallies items={tallies} />
+
+    {/* 4. Does this sound familiar? */}
+    <Familiar items={familiar} question="What challenges are you navigating as a leader?" lead="Select all that apply to you." button="Apply for Speak with Impact™" />
+
+    <ClientQuote page="speak" place={0} heading="Here is what the clients are saying" client="Srikar" role="Director, LA, USA" plain story>“I had been passed over for a promotion twice stating communication clarity. Eight weeks into the program, I had to present at a board meeting. I landed the presentation with calm clarity and it was well received. <span class="marked">I earned the promotion the following quarter.</span>”</ClientQuote>
+
+    {/* 4b. The story: an even pulse that starts to race. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={`${wrap} tale`}>
+        <div>
+          <h2 class="big text-heading">You know your job well. You prepare thoroughly. You deliver results.</h2>
+          <p class="mt-5 t-lead">Yet when the room gets tense—when a senior executive interrupts you, when a board member challenges your numbers, or when you have to deliver a difficult message—<strong>something shifts internally.</strong></p>
+        </div>
+        <div class="pulse">
+          <svg viewBox="0 0 600 92" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-seen>
+            <linearGradient id="tense" gradientUnits="userSpaceOnUse" x1="0" x2="600" y1="0" y2="0"><stop offset="0.35" stop-color="#4f9c8a" /><stop offset="0.7" stop-color="#a9470b" /></linearGradient>
+            <path pathLength="1" d={racing} stroke="url(#tense)" />
+          </svg>
+          <div class="below">
+            <p data-lit>Your heart rate spikes.</p>
+            <p data-lit>You speed up.</p>
+            <p data-lit>You add three extra caveats to prove your point.</p>
+          </div>
+          <p class="mt-5 t-lead">And afterward, you spend the evening replaying the conversation in your head, wishing you had said it cleaner, calmer, and shorter.</p>
+        </div>
+      </div>
+    </section>
+
+    {/* 5. The research. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="big text-heading">You are not alone. It is a measurable executive presence and emotional intelligence gap:</h2>
+        <ul class="facts">
+          {research.map((r) => (
+            <li data-seen>
+              <p class="figure" aria-hidden="true">{r.figure}</p>
+              <span class="bar parts" aria-hidden="true">{r.bar.map((w) => <span style={`width: ${w}%`}></span>)}</span>
+              <p set:html={r.text} />
+              <p class="source">({r.source})</p>
+            </li>
+          ))}
+        </ul>
+        <p class="verdict">As you rise higher, technical competence stops differentiating you. <strong><mark data-lit>Soft Power does.</mark></strong></p>
+        <p class="mt-8 text-center"><CtaLink href={apply}>Apply for Speak with Impact™</CtaLink></p>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={1} heading="Here is what the clients are saying" client="Rohit M." role="Sr. Consultant, Deloitte" long>“My anxiety before big meetings dropped by 80%. For the first time, <span class="marked">I enjoyed speaking instead of fearing it.</span>”</ClientQuote>
+
+    {/* 6. From … to: in every row a jagged line settles into one even wave. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[60rem] text-center firm">With Speak with Impact™, you move from self-monitoring, over-explaining, and shrinking in high-stakes rooms—to <strong>speaking with calm authority, sharp structure, and unmistakable executive presence.</strong></h2>
+        <svg width="0" height="0" class="absolute" aria-hidden="true"><linearGradient id="calming" gradientUnits="userSpaceOnUse" x1="0" x2="200" y1="0" y2="0"><stop offset="0.25" stop-color="#7d918b" /><stop offset="0.7" stop-color="#a9470b" /></linearGradient></svg>
+        <ul class="shift">
+          {contrast.map(([was, now], i) => (
+            <li data-seen>
+              <p class="was"><span class="cue">Say goodbye to...</span>{was}</p>
+              <svg viewBox="0 0 196 48" fill="none" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d={settling(i + 1)} stroke="url(#calming)" /></svg>
+              <p class="now"><span class="cue">Instead, you’ll...</span>{now}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 text-center"><CtaLink href={clarityCall}>Book Your Private Clarity Call</CtaLink></p>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={2} heading="Here is what the clients are saying" client="Athreya" role="Regional Sales Director, India" plain story>“Navigating office politics used to leave me frustrated and replaying conversations for hours. After Speak with Impact work, <span class="marked">I hold firm boundaries clearly and calmly,</span> without offending anyone or spending the evening overthinking how it landed.”</ClientQuote>
+
+    {/* 7. The offer. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={`${wrap} offer`}>
+        <img src={`${base}/images/mallika-rao-conversation.webp`} alt="Mallika Rao explaining a point across a table" width={1046} height={1308} loading="lazy" sizes="auto, (min-width: 48rem) 36vw, 90vw" />
+        <div>
+          <p class="label">Introducing…</p>
+          <h2 class="mt-1 big text-heading">Speak with Impact™ <span class="block text-[0.7em] text-deep">(1:1 Executive Coaching)</span></h2>
+          <p class="mt-5 t-lead">Speak with Impact™ is a <strong>12-week private coaching intensive</strong> for mid-to-senior corporate leaders, founders, and high-potential professionals who want to master calm leadership, confident communication, and executive presence.</p>
+          <p class="mt-4 t-lead">Unlike traditional presentation workshops that only coach posture, gestures, and pronunciation, Speak with Impact™ fuses <strong>Psychology, Executive Coaching, and Mindfulness</strong>—rewiring the internal friction and equipping you with real-world articulation frameworks so your voice matches the caliber of your thinking.</p>
+          <CtaLink href={apply} class="mt-7">Apply for Speak with Impact™</CtaLink>
+        </div>
+      </div>
+    </section>
+
+    {/* 8. The method: one voice, from shaky to steady to strong, and then a voice that brings out others. */}
+    <section class="overflow-clip bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <div class="text-center">
+          <p class="label">The Speak with Impact™ Method</p>
+          <h2 class="mt-2 big text-heading">Four Stages. One Powerful Shift in How You Lead.</h2>
+          <p class="mt-3 t-lead">Our approach follows four progressive stages:</p>
+        </div>
+        {/* One voice across four tabs. Without JavaScript all four phases simply show below each other. */}
+        <div class="phases" id="phases">
+          <div class="names" role="tablist" aria-label="The four phases" data-seen>
+            {phases.map((p, n) => (
+              <button type="button" role="tab" id={`phase-${n}`} aria-controls={`phase-${n}-work`} aria-selected={n === 0 ? "true" : "false"} tabindex={n ? -1 : 0}>
+                <svg class="wave" viewBox={`0 0 ${count * 9} 110`} preserveAspectRatio="none" aria-hidden="true">{waves[n].map(([h, brown], i) => h > 0 && <rect x={i * 9 + 2} y={(55 - h * 53).toFixed(1)} width="4.5" height={(h * 106).toFixed(1)} rx="2.25" style={`--i:${n * 12 + i};fill:${mix(brown)}`} />)}</svg>
+                <span class="stage">Phase 0{n + 1}</span>
+                <span class="name"><span class="c">{p.name[0]}<svg viewBox="0 0 100 100" aria-hidden="true">{n ? <use href="#letter-c" /> : <path id="letter-c" d={letterC} />}</svg></span>{p.name.slice(1)}</span>
+                <span class="weeks">{p.weeks}</span>
+              </button>
+            ))}
+          </div>
+          <div class="works">
+            {phases.map((p, n) => (
+              <div class:list={["work", n === 0 && "on"]} role="tabpanel" id={`phase-${n}-work`} aria-labelledby={`phase-${n}`}>
+                <div>
+                  <h3><span class="sr-only">{p.name}: </span>{p.line}</h3>
+                  {p.text.map((x) => <p class="mt-3">{x}</p>)}
+                  <p class="gain"><strong>The shift:</strong> {p.shift}</p>
+                </div>
+                <div>
+                  <h4>In this phase, you will work on:</h4>
+                  <ul>{p.points.map((x) => <li>{x}</li>)}</ul>
+                </div>
+                {phases[n + 1] && <p class="on-to"><button type="button" class="line" data-next={n + 1}>Next: {phases[n + 1].name} →</button></p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={3} heading="Here is what the clients are saying" client="Raghavendra" role="Infosys, USA" plain story>“I was still solving every problem for my team and it was draining my calendar. Over 12 weeks, the biggest shift has been going from Manager to Coach mindset. It changed how I run 1:1s. My team owns their deliverables now, and <span class="marked">I finally have bandwidth for strategic work.</span>”</ClientQuote>
+
+    {/* 9. What is inside, each with a small drawing that counts or shows the thing itself. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="big text-heading">What’s Included Inside Your 12-Week Container</h2>
+        <ul class="inside">
+          {container.map(([name, text], n) => (
+            <li>
+              <svg viewBox="0 0 72 72" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {n === 0 && Array.from({ length: 12 }, (_, i) => <circle cx={12 + (i % 4) * 16} cy={20 + Math.floor(i / 4) * 16} r="5.5" fill="#a9470b" />)}
+                {n === 1 && Array.from({ length: 28 }, (_, i) => { const h = 7 + 9 * Math.abs(Math.sin((i % 14) * 0.67 + (i > 13 ? 1 : 0))); return <path d={`M${3.7 + (i % 14) * 5}  ${(i > 13 ? 53 : 19) - h}v${2 * h}`} stroke="#a9470b" stroke-width="2.600" />; })}
+                {n === 2 && <Fragment><path d="M24 14h28l8 8v32" stroke="#4f9c8a" /><path d="M12 24h28l8 8v30H12z" stroke="#a9470b" /><path d="M20 38h20M20 46h20M20 54h12" stroke="#a9470b" /></Fragment>}
+                {n === 3 && <Fragment><path d="M22 60V46" stroke="#7f938c" stroke-width="13" stroke-linecap="butt" /><path d="M50 60V14" stroke="#a9470b" stroke-width="13" stroke-linecap="butt" /><path d="M8 61.500h56" stroke="#4f9c8a" /></Fragment>}
+                {n === 4 && <Fragment><rect x="27" y="8" width="18" height="32" rx="9" stroke="#a9470b" /><path d="M18 32a18 18 0 0 0 36 0M36 50v13M26 63h20" stroke="#4f9c8a" /></Fragment>}
+                {n === 5 && <Fragment><path d="M36 10a26 26 0 1 1-13.500 48.200L10 62l3.800-12.500A26 26 0 0 1 36 10z" stroke="#a9470b" /><path d="M25 31v10M32 26v20M39 31v10M46 28v16" stroke="#4f9c8a" /></Fragment>}
+              </svg>
+              <div><h3>{name}</h3><p>{text}</p></div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 text-center"><CtaLink href={apply}>Apply for Speak with Impact™</CtaLink></p>
+      </div>
+    </section>
+
+    {/* 10. What leaders experience. The other clients' words follow, one after each section. */}
+    <ClientQuote page="speak" place={4} heading="Here is what the clients are saying" client="Natasha R." role="Program Manager, FMCG Company" long>“It’s rare to find a program that actually <span class="marked">calms your nervous system while teaching powerful frameworks.</span>”</ClientQuote>
+
+    {/* 11. Who it suits. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Is Speak with Impact™ right for you?</h2>
+        <div class="suits">
+          <div class="yes"><h3>This IS for you if:</h3><ul>{fit.map((x) => <li set:html={x} />)}</ul></div>
+          <div class="no"><h3>This is NOT for you if:</h3><ul>{notFit.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+        <p class="mx-auto mt-10 max-w-[56rem] text-center firm"><strong>The Transformation:</strong> <i>Speak with Impact™ helps you own your voice, calm your nervous system, and <mark data-lit>command every room you walk into</mark>—with clarity, poise, and undeniable executive presence.</i></p>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={5} heading="Here is what the clients are saying" client="Kiran V." role="VP Operations, Global SaaS Firm" long>“Every leader must go through this if they want to <span class="marked">build influence without aggression.</span>”</ClientQuote>
+
+    {/* 12. Everything included, on one sheet. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Everything Included at a Glance</h2>
+        <div class="sheet">
+          <div>
+            <h3>Speak with Impact™ — <span class="whitespace-nowrap">12-Week 1:1 Mentorship</span></h3>
+            <ol>{included.map((text, i) => <li><span class="no-of" aria-hidden="true">0{i + 1}</span><span set:html={text} /></li>)}</ol>
+          </div>
+          <div class="fee">
+            <h3>Investment:</h3>
+            <p><span class="price">{price}</span> (for the complete 12-week 1:1 program)</p>
+            <h4>Employer-Sponsored Invoicing Available</h4>
+            <p>{invoicing}</p>
+            <CtaLink href={apply} class="mt-6">Apply for Speak with Impact™</CtaLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={6} heading="Here is what the clients are saying" client="Alok D." role="Startup Founder" long>“It’s like therapy, training, and coaching in one. <span class="marked">Mallika’s calm presence is medicine.</span>”</ClientQuote>
+
+    {/* 13. Techniques are not enough: what the speaker's state does to the voice. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <div class="tale">
+          <div>
+            <h2 class="big text-heading">Most communication training focuses on external techniques.</h2>
+            <p class="mt-5 t-lead">How to structure a presentation. How to speak persuasively. How to use body language. How to handle questions.</p>
+            <p class="mt-4 firm"><strong>These skills matter.</strong></p>
+          </div>
+          <div class="asks">
+            <p>But what happens when someone challenges your recommendation in a senior meeting?</p>
+            <p>What happens when your boss disagrees with you?</p>
+            <p>What happens when you have to deliver difficult feedback or defend a decision you believe is right?</p>
+          </div>
+        </div>
+        <h3 class="mt-14 text-center big text-heading md:mt-20">Your internal state influences how you communicate.</h3>
+        <ul class="states">
+          {states.map(([when, then], n) => (
+            <li data-seen>
+              <svg class="wave" viewBox="0 0 216 64" aria-hidden="true">{unsettled[n].map(([h, brown], i) => <rect x={i * 9 + 2} y={(32 - h * 31).toFixed(1)} width="4.5" height={(h * 62).toFixed(1)} rx="2.25" style={`--i:${i};fill:${mix(brown)}`} />)}</svg>
+              <p><b>{when}</b> {then}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mx-auto mt-12 max-w-[50rem] text-center firm">Your communication is shaped not only by what you know, but also by the state from which you communicate.</p>
+        <p class="mt-5 text-center firm"><strong>This is the foundation of <mark data-lit>Calm Leadership.</mark></strong></p>
+      </div>
+    </section>
+
+    {/* 13b. The difference: at the same interruption one voice falls apart and the other carries on. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <div class="moment">
+          <h2 class="big text-heading"><strong>Speak with Impact™ works differently:</strong></h2>
+          <div class="tested">
+            <svg viewBox="0 0 600 80" preserveAspectRatio="none" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true" data-seen><path pathLength="1" d={collapses} stroke="#7d918b" vector-effect="non-scaling-stroke" /></svg>
+            <svg viewBox="0 0 600 80" preserveAspectRatio="none" fill="none" stroke-width="4" stroke-linejoin="round" aria-hidden="true" data-seen><path pathLength="1" d={carries} stroke="#a9470b" vector-effect="non-scaling-stroke" /></svg>
+          </div>
+        </div>
+        <ol class="reasons">{different.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={7} heading="Here is what the clients are saying" client="Rajashekar" role="AVP Project Management, India" plain story>“Managing a distributed team across three time zones felt like walking on eggshells every week. My feedback used to trigger defensiveness with my team members. <span class="marked">I learned how to stay objective, kind and assertive at the same time.</span> I don’t feel nervous about these difficult conversations anymore.”</ClientQuote>
+
+    {/* 14. Books and courses beside 1:1 coaching. On phones each row becomes a short list. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[46rem] text-center big text-heading">Why Smart Leaders Still Struggle After Reading All the Books</h2>
+        <p class="mx-auto mt-4 max-w-[46rem] text-balance text-center t-lead">You already know you should pause before reacting, cut filler words, and lead with the headline. <strong>Information is not your bottleneck—execution under pressure is.</strong></p>
+        <table class="versus" role="table">
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">What You’re Comparing</th>
+            {options.map((name, n) => (
+              <th scope="col" role="columnheader" data-seen>
+                <svg class="wave" viewBox="0 0 216 64" aria-hidden="true">{kinds[n].map(([h, brown], i) => <rect x={i * 9 + 2} y={(32 - h * 31).toFixed(1)} width="4.5" height={(h * 62).toFixed(1)} rx="2.25" style={`--i:${i};fill:${mix(brown)}`} />)}</svg>
+                {name}
+              </th>
+            ))}
+          </tr></thead>
+          <tbody role="rowgroup">
+            {comparison.map(([what, ...cells]) => (
+              <tr role="row"><th scope="row" role="rowheader">{what}</th>{cells.map((cell, n) => <td role="cell" data-of={options[n]}>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="mx-auto mt-10 max-w-[52rem] text-center firm"><strong>The Bottom Line:</strong> Books give you knowledge. Courses give you information. <mark data-lit><strong>1:1 coaching rewires how you actually show up</strong></mark> when the stakes are highest.</p>
+      </div>
+    </section>
+
+    {/* 15. Mallika. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} about`}>
+        <img src={`${base}/images/mallika-rao-steps.webp`} alt="Mallika Rao sitting on steps, smiling and looking up" width={940} height={1600} style="aspect-ratio: 3 / 4; object-position: 50% 17%" loading="lazy" sizes="auto, (min-width: 48rem) 34vw, 90vw" />
+        <div>
+          <p class="label">Meet Your Coach</p>
+          <h2 class="mt-1 big text-heading">Mallika Rao</h2>
+          <p class="mt-1 italic text-deep">Executive Coach • High Performance Leadership Coach • Mindfulness &amp; Meditation Teacher</p>
+          <p class="mt-5 t-lead">With <strong>11+ years of executive coaching</strong>, <strong>20+ years in leadership development</strong>, and <strong>16+ years (10,000+ hours)</strong> of mindfulness and yogic meditation practice, Mallika has coached <strong>1,100+ leaders</strong> from organizations including Google, Tata, Salesforce, and global startups.</p>
+          <p class="mt-4 t-lead">Trained under <strong>Tony Robbins and Cloe Madanes</strong>, she blends sharp strategic candor with calm, grounded presence—helping leaders build <mark data-lit>Soft Power that commands respect</mark> without burnout or aggression.</p>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="speak" place={8} heading="Here is what the clients are saying" client="Organizational Learning Partner" role="Fortune 500 Company" long>“Our leadership team became <span class="marked">more confident, present, and emotionally intelligent</span> communicators.”</ClientQuote>
+
+    {/* 16. Imagine: three moments that come clear as they are reached. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <div class="dream">
+          <h2 class="big text-heading">Imagine if...</h2>
+          <ul>{imagine.map((x) => <li data-lit set:html={x} />)}</ul>
+        </div>
+        <p class="mt-10 text-center"><CtaLink href={apply}>Apply for Speak with Impact™</CtaLink></p>
+      </div>
+    </section>
+
+    {/* 17. Three silent objections, each in the visitor's own voice and then answered. */}
+    <section class="bg-ivory py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[40rem] text-center big text-heading">Before You Decide to <span class="inline-block">“Wait Until Things Calm Down”</span></h2>
+        <ol class="doubts">
+          {objections.map(([doubt, answer], n) => (
+            <li data-seen>
+              <p class="no-of" aria-hidden="true">0{n + 1}</p>
+              <svg class="wave" viewBox="0 0 216 64" aria-hidden="true">{doubts[n].map(([h, brown], i) => h > 0 && <rect x={i * 9 + 2} y={(32 - h * 31).toFixed(1)} width="4.5" height={(h * 62).toFixed(1)} rx="2.25" style={`--i:${i};fill:${mix(brown)}`} />)}</svg>
+              <h3>“{doubt}”</h3>
+              <p set:html={answer} />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <Faqs items={await faqsFor("speak", faqs)} />
+
+    {/* 19. The choice. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} text-center`}>
+        <p class="mx-auto max-w-[54rem] firm">Every meeting where you hold back your point, over-explain your decision, or walk out wishing you had sounded clearer quietly shapes how decision-makers see your readiness for the next level.</p>
+        <h2 class="mx-auto mt-8 max-w-[52rem] big text-heading">You already have the competence, the track record, and the substance. Now it’s time to make sure <mark data-lit>your voice, calm authority, and executive presence match&nbsp;it.</mark></h2>
+        <p class="mt-8"><CtaLink href={apply} class="!px-8 !text-lg">Apply for Speak with Impact™ Now</CtaLink></p>
+        <div class="last"><EnrolSteps /></div>
+      </div>
+    </section>
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>
+
+<style>
+  /* This opening says more than InnerEdge’s, so its lines are a little wider and closer together. */
+  @media (min-width: 64rem) {
+    .service :global(.open .say) { padding-bottom: 1.5rem; }
+    .service :global(.open:has(.strip:not([hidden])) .say) { padding-top: 9.75rem; }
+    .service :global(.open .say > :is(h1, .pitch, ol)) { max-width: 37rem; }
+    @media (max-width: 79.99rem) { .service :global(.open .say > .pitch) { max-width: 31rem; } }
+  }
+  .last { display: grid; justify-content: center; }
+  .last :global(ol) { justify-content: center; }
+  .line { font-weight: 600; color: var(--color-deep); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* Sound waves whose bars grow from the middle, left to right. */
+  .wave { display: block; }
+  .wave rect { transform-box: fill-box; transform-origin: center; transition: transform 0.7s calc(var(--i) * 26ms) cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .unseen .wave rect { transform: scaleY(0.04); }
+  .pulse path, .moment path { stroke-dasharray: 1; transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.5, 1); }
+  .pulse .unseen path, .moment .unseen path { stroke-dashoffset: 1; }
+
+  /* 2. Benefits */
+  .voices { display: grid; gap: 2.5rem; }
+  .voices .wave { width: 11rem; }
+  .voices h3 { margin-top: 0.9rem; font-size: var(--t-24); font-weight: 400; line-height: 1.3; color: var(--color-heading); }
+  .voices p { margin-top: 0.4rem; line-height: 1.6; }
+
+  /* 4. The pulse */
+  .pulse svg { width: 100%; margin-bottom: 1.25rem; }
+
+  /* 5. A bar in several parts: the first is the figure itself. */
+  .parts { display: flex; gap: 3px; overflow: hidden; }
+  .parts span:nth-child(2) { background: #d08a5f; }
+  .parts span:nth-child(3) { background: #7f938c; }
+
+  /* 8. The phases: four names under one voice. The chosen one opens into the panel below it. */
+  .phases { margin-top: 2rem; scroll-margin-top: 5rem; }
+  .names { display: grid; grid-template-columns: 0.9fr 0.95fr 1.25fr 1.05fr; }
+  .names button { display: grid; justify-items: start; align-content: start; min-width: 0; padding: 0.75rem 0 0.9rem; border-radius: 0.9rem 0.9rem 0 0; text-align: left; cursor: pointer; transition: background 0.25s; }
+  .names button:focus-visible { outline: 3px solid var(--color-deep); outline-offset: -3px; }
+  .names .wave { width: 100%; height: 3.25rem; opacity: 0.3; transition: opacity 0.25s; }
+  .names button > span { margin-left: 0.4rem; }
+  .names .stage { margin-top: 0.6rem; font-size: 0.8rem; }
+  .names .name { font-size: clamp(0.8rem, 4vw, 2.1rem); font-style: italic; line-height: 1.3; white-space: nowrap; color: var(--color-heading); }
+  .names .weeks { font-size: 0.75rem; white-space: nowrap; line-height: 1.35; color: var(--color-ink); }
+  .names [aria-selected="true"] { background: var(--color-sage); }
+  .names [aria-selected="true"] .wave { opacity: 1; }
+  @media (hover: hover) { .names button:hover .wave { opacity: 1; } }
+  .works { display: grid; gap: 1rem; }
+  .work { display: grid; gap: 1.5rem; align-content: start; padding: 1.75rem 1.25rem; border-radius: 1.25rem; background: var(--color-sage); }
+  .work:first-child { border-top-left-radius: 0; }
+  .work:last-child { border-top-right-radius: 0; }
+  /* All four share one place, so the page never jumps when another is chosen. */
+  .ready .work { grid-area: 1 / 1; }
+  .ready .work:not(.on) { visibility: hidden; }
+  .work h3 { font-size: var(--t-30); font-weight: 400; line-height: 1.3; text-wrap: balance; color: var(--color-heading); }
+  .work h4 { font-size: var(--t-18); font-weight: 600; line-height: 1.4; color: var(--color-deep); }
+  .work p { line-height: 1.6; color: var(--color-ink); }
+  .work ul { display: grid; gap: 0.6rem; margin-top: 0.8rem; line-height: 1.5; color: var(--color-ink); }
+  .work li { position: relative; padding-left: 1.4rem; }
+  .work li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 0.75rem; height: 2px; border-radius: 2px; background: var(--brown); }
+  .work .gain { margin-top: 1.25rem; font-size: var(--t-18); color: var(--color-heading); }
+  .gain strong { display: block; color: var(--brown); }
+  .on-to button { min-height: 2.75rem; cursor: pointer; }
+  .phases:not(.ready) .on-to { display: none; }
+
+  /* 9. What is inside */
+  .inside { display: grid; margin-top: 1.25rem; }
+  .inside li { display: grid; grid-template-columns: 3.75rem 1fr; gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); }
+  .inside li:first-child { border: 0; }
+  .inside svg { width: 100%; }
+  .inside h3 { font-size: 1.3rem; font-weight: 400; line-height: 1.35; text-wrap: balance; color: var(--color-heading); }
+  .inside p { margin-top: 0.4rem; line-height: 1.6; }
+
+  /* 12. The fee */
+
+  /* 13. Questions set apart by fine lines, and four unsettled voices */
+  .asks p { padding: 1.1rem 0; font-size: var(--t-24); line-height: 1.45; text-wrap: pretty; color: var(--color-heading); }
+  .asks p + p { border-top: 1px solid rgb(16 93 85 / 0.22); }
+  .states { display: grid; gap: 2rem; margin-top: 2rem; }
+  .states .wave { width: 9rem; }
+  .states p { margin-top: 0.8rem; font-size: var(--t-18); line-height: 1.5; color: var(--color-ink); }
+  .states b { display: block; font-weight: 600; color: var(--color-deep); }
+
+  /* 13b. Two voices, one interruption */
+  .moment { display: grid; gap: 1rem; padding: 1.25rem 0; }
+  .moment svg { display: block; width: 100%; height: 5rem; }
+  .tested { position: relative; }
+  .tested::before { content: ""; position: absolute; left: 40%; top: 0; bottom: 0; border-left: 2px dashed #dfb9a4; }
+  .reasons { display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+  .reasons li { padding-top: 1rem; border-top: 2px solid #ecd2c3; }
+  .reasons h3 { font-size: 1.3rem; font-weight: 400; line-height: 1.35; text-wrap: balance; color: var(--color-heading); }
+  .reasons p { margin-top: 0.5rem; line-height: 1.6; }
+
+  /* 14. The comparison */
+  .versus { display: block; margin-top: 2rem; line-height: 1.5; text-align: left; }
+  .versus thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .versus tbody, .versus tr, .versus td, .versus tbody th { display: block; }
+  .versus tr + tr { margin-top: 1.75rem; }
+  .versus tbody th { padding-bottom: 0.6rem; font-size: var(--t-24); font-weight: 400; color: var(--color-heading); }
+  .versus td { padding: 0.7rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); }
+  .versus td::before { content: attr(data-of); display: block; font-size: 0.875rem; color: #5c6a6a; }
+  .versus td:last-child { padding: 0.9rem 1rem; border: 0; border-radius: 0.375rem; background: #fff; font-weight: 600; color: var(--color-heading); }
+  .versus td:last-child::before { font-weight: 400; color: var(--brown); }
+
+  /* 17. The objections */
+  .doubts { display: grid; gap: 2.75rem; margin-top: 2.25rem; }
+  .doubts .wave { width: 9rem; margin-top: 0.4rem; }
+  .doubts h3 { margin-top: 1rem; font-size: var(--t-24); font-style: italic; font-weight: 400; line-height: 1.35; text-wrap: balance; color: var(--color-heading); }
+  .doubts h3 + p { margin-top: 0.7rem; line-height: 1.6; text-wrap: pretty; }
+
+  @media (min-width: 48rem) {
+    /* A real table; the last column, 1:1 coaching, is one white sheet from top to bottom. */
+    .versus { display: table; width: 100%; margin-top: 2.5rem; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .versus thead { display: table-header-group; position: static; clip-path: none; }
+    .versus tbody { display: table-row-group; }
+    .versus tr { display: table-row; }
+    .versus td, .versus tbody th { display: table-cell; }
+    .versus th, .versus tbody th, .versus td, .versus td:last-child { padding: 1.05rem 1.25rem; border-top: 1px solid rgb(16 93 85 / 0.18); vertical-align: middle; }
+    .versus th:first-child { width: 19%; padding-left: 0; }
+    .versus th:last-child, .versus td:last-child { width: 31%; padding-inline: 1.75rem; border-radius: 0; background: #fff; }
+    .versus thead th { border: 0; font-size: 1.1rem; font-weight: 400; line-height: 1.35; vertical-align: bottom; color: var(--color-heading); }
+    .versus thead th:first-child { font-size: 1rem; color: #2b7365; }
+    .versus thead th:last-child { padding-top: 1.75rem; border-radius: 0.5rem 0.5rem 0 0; font-weight: 600; color: var(--brown); }
+    .versus tr:last-child td:last-child { padding-bottom: 1.75rem; border-radius: 0 0 0.5rem 0.5rem; }
+    .versus tbody th { width: 19%; padding-left: 0; font-size: 1.1rem; }
+    .versus td::before { content: none; }
+    .versus .wave { width: min(9rem, 100%); margin-bottom: 0.6rem; }
+    .doubts { grid-template-columns: repeat(3, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); }
+    .doubts li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+    .states { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+    .voices, .reasons { grid-template-columns: repeat(3, 1fr); gap: clamp(1.75rem, 4vw, 3.5rem); }
+    .names { grid-template-columns: repeat(4, 1fr); }
+    .names button { padding: 1.25rem 0 1.1rem; }
+    .names button > span { margin-left: 1.5rem; }
+    .names .name { font-size: clamp(1.5rem, 3.4vw, 2.1rem); }
+    .names .wave { height: 5rem; }
+    .names .stage, .names .weeks { font-size: 1rem; }
+    .work { grid-template-columns: 1fr 1fr; gap: 1rem clamp(2.5rem, 6vw, 5rem); padding: 2.5rem 2.5rem 1.75rem 1.5rem; }
+    .on-to { grid-column: 2; justify-self: end; align-self: end; }
+    .inside { grid-template-columns: 1fr 1fr; column-gap: clamp(2.5rem, 7vw, 6rem); }
+    .inside li:nth-child(2) { border: 0; }
+    .moment { grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+  }
+  @media (min-width: 64rem) { .states { grid-template-columns: repeat(4, 1fr); } }
+</style>
+
+<script>
+  import "@/scripts/reveal";
+
+  // The four phases as tabs: a click, the arrow keys or "Next" opens one.
+  const phases = document.getElementById("phases")!;
+  const names = [...phases.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+  const works = [...phases.querySelectorAll<HTMLElement>(".work")];
+  const open = (n: number) => {
+    names.forEach((b, i) => { b.setAttribute("aria-selected", String(i === n)); b.tabIndex = i === n ? 0 : -1; });
+    works.forEach((w, i) => w.classList.toggle("on", i === n));
+  };
+  names.forEach((b, i) => b.addEventListener("click", () => open(i)));
+  phases.querySelector(".names")!.addEventListener("keydown", (e) => {
+    const at = names.indexOf(document.activeElement as HTMLButtonElement), key = (e as KeyboardEvent).key;
+    const to = key === "ArrowRight" ? (at + 1) % 4 : key === "ArrowLeft" ? (at + 3) % 4 : key === "Home" ? 0 : key === "End" ? 3 : -1;
+    if (at < 0 || to < 0) return;
+    e.preventDefault(); open(to); names[to].focus();
+  });
+  phases.querySelectorAll<HTMLElement>("[data-next]").forEach((b) => b.addEventListener("click", () => {
+    const to = Number(b.dataset.next);
+    open(to); names[to].focus({ preventScroll: true });
+    if (phases.getBoundingClientRect().top < 0) phases.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }));
+  phases.classList.add("ready");
+</script>

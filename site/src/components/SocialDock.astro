@@ -1,0 +1,40 @@
+---
+import SocialIcon from "@/components/SocialIcon.astro";
+import { socials } from "@/data/site";
+---
+<div id="social" class="group/dock fixed bottom-4 right-4 z-40 flex flex-col-reverse items-center gap-2">
+  <button type="button" aria-expanded="false" aria-controls="social-dock" aria-label="Social media" class="group/toggle grid size-10 cursor-pointer place-items-center rounded-full bg-ember-dark text-white shadow-lift ring-2 ring-white/70 transition hover:scale-105">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+      <path class="hidden group-aria-expanded/toggle:block" d="M6 6l12 12M18 6L6 18" />
+      <g class="group-aria-expanded/toggle:hidden"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.4 10.8l7.2-4.4M8.4 13.2l7.2 4.4" /></g>
+    </svg>
+  </button>
+  <ul id="social-dock" class="pointer-events-none flex flex-col gap-1.5 group-data-open/dock:pointer-events-auto">
+    {socials.map(([name, href], i) => (
+      <li style={`--in: ${(socials.length - 1 - i) * 35}ms; --out: ${i * 35}ms`} class="invisible translate-y-4 opacity-0 transition-all delay-(--out) duration-300 group-data-open/dock:visible group-data-open/dock:translate-y-0 group-data-open/dock:opacity-100 group-data-open/dock:delay-(--in) motion-reduce:transition-none">
+        <a href={href} aria-label={name} title={name} class="grid size-8 place-items-center rounded-full bg-ink text-white shadow-lift ring-1 ring-white/25 transition hover:scale-110 hover:bg-deep">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><SocialIcon name={name} /></svg>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  const dock = document.getElementById("social")!;
+  const toggle = dock.querySelector("button")!;
+  const show = (open: boolean) => {
+    dock.toggleAttribute("data-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  const isOpen = () => dock.hasAttribute("data-open");
+
+  toggle.addEventListener("click", () => show(!isOpen()));
+  // Close on Escape or a press outside.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !isOpen()) return;
+    show(false);
+    toggle.focus();
+  });
+  document.addEventListener("pointerdown", (e) => { if (!dock.contains(e.target as Node)) show(false); });
+</script>

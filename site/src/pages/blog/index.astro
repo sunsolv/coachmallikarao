@@ -1,0 +1,31 @@
+---
+import BlogList from "@/components/BlogList.astro";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import Footer from "@/components/Footer.astro";
+import Layout from "@/layouts/Layout.astro";
+---
+<Layout title="Leadership & Career Transition Blog | Mallika Rao" description="Practical insights on leadership, career transitions and personal growth to help professionals and founders move forward with clarity and confidence." path="/blog/">
+  <main class="pt-[4.5rem] lg:pt-24">
+    {/* The current site's banner without card edges: photo and tint fade into the header and the list below. */}
+    <section class="bg-[linear-gradient(180deg,#fff,#e3f2ee_30%,#e3f2ee_70%,var(--color-mint))]">
+      <div class="grid md:min-h-[28rem] md:grid-cols-[minmax(0,36rem)_1fr]">
+        <div class="relative h-72 md:h-auto">
+        <img src="https://mallikarao.com/wp-content/uploads/2021/09/Faded-pic-in-black.jpg" alt="Mallika Rao" fetchpriority="high" class="absolute inset-0 size-full object-cover object-top [mask-composite:intersect] [mask-image:linear-gradient(to_right,#000_75%,transparent),linear-gradient(to_bottom,#000_88%,transparent)] md:[mask-image:linear-gradient(to_right,#000_60%,transparent),linear-gradient(to_bottom,transparent,#000_7%,#000_92%,transparent)]" />
+        </div>
+        <div class="flex flex-col items-center justify-center px-5 pb-8 pt-2 text-center md:py-8">
+          <Breadcrumbs onLight trail={[["Articles", "/blog/"]]} />
+          <p class="t-title text-heading">Live a Life you Love</p>
+          <img src="https://mallikarao.com/wp-content/uploads/2021/05/Mallika-Rao-Digital-Signature.png" alt="" width={104} height={39} class="mt-7" />
+        </div>
+      </div>
+    </section>
+    <div class="bg-mint px-5 pt-9 text-center">
+      <h1 class="t-h2 text-heading">Leadership & Career Transition Blog</h1>
+      <span aria-hidden="true" class="mx-auto mt-4 block h-0.5 w-[72px] bg-ember" />
+      <p class="mx-auto mt-4 max-w-[40rem] leading-relaxed">Practical insights on leadership, career transitions and personal growth to help you move forward with clarity and confidence.</p>
+    </div>
+    <BlogList page={1} />
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>

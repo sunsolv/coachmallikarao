@@ -1,0 +1,110 @@
+[
+  {
+    "file": "disney.webp",
+    "alt": "Disney",
+    "width": 82,
+    "height": 35
+  },
+  {
+    "file": "anz.webp",
+    "alt": "ANZ",
+    "width": 95,
+    "height": 30
+  },
+  {
+    "file": "salesforce.webp",
+    "alt": "Salesforce",
+    "width": 60,
+    "height": 42
+  },
+  {
+    "file": "kpmg.webp",
+    "alt": "KPMG",
+    "width": 84,
+    "height": 34
+  },
+  {
+    "file": "robbins-madanes.webp",
+    "alt": "Robbins Madanes Trained Coach",
+    "width": 136,
+    "height": 22
+  },
+  {
+    "file": "indian-achievers-forum.webp",
+    "alt": "Indian Achievers’ Forum",
+    "width": 42,
+    "height": 42
+  },
+  {
+    "file": "my-home-group.webp",
+    "alt": "My Home Group",
+    "width": 74,
+    "height": 40
+  },
+  {
+    "file": "novartis.webp",
+    "alt": "Novartis",
+    "width": 138,
+    "height": 22
+  },
+  {
+    "file": "cbre.webp",
+    "alt": "CBRE",
+    "width": 106,
+    "height": 27
+  },
+  {
+    "file": "jpmorgan-chase.webp",
+    "alt": "JPMorgan Chase & Co.",
+    "width": 102,
+    "height": 29
+  },
+  {
+    "file": "corteva.webp",
+    "alt": "Corteva Agriscience",
+    "width": 123,
+    "height": 24
+  },
+  {
+    "file": "facebook.webp",
+    "alt": "Facebook",
+    "width": 42,
+    "height": 42
+  },
+  {
+    "file": "google.webp",
+    "alt": "Google",
+    "width": 94,
+    "height": 31
+  },
+  {
+    "file": "ikea.webp",
+    "alt": "IKEA",
+    "width": 85,
+    "height": 34
+  },
+  {
+    "file": "cognizant.webp",
+    "alt": "Cognizant",
+    "width": 128,
+    "height": 23
+  },
+  {
+    "file": "isb.webp",
+    "alt": "Indian School of Business",
+    "width": 84,
+    "height": 35
+  },
+  {
+    "file": "infosys.webp",
+    "alt": "Infosys",
+    "width": 86,
+    "height": 34
+  },
+  {
+    "file": "wipro.webp",
+    "alt": "Wipro",
+    "width": 85,
+    "height": 34
+  }
+]

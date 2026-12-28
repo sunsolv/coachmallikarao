@@ -1,0 +1,7 @@
+---
+// The main button of a sales page: its words, then an arrow. Links to other sites open in a new tab.
+interface Props { href: string; class?: string; /** The choice to make for the visitor in the contact form this leads to. */ topic?: string; /** The second of two buttons: an outline in the colour of the text. */ second?: boolean }
+const { href, class: extra, topic, second } = Astro.props;
+const away = href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {};
+---
+<a href={href} data-topic={topic} class:list={["btn !rounded-md !px-6 !text-base", second && "!bg-transparent !text-current !shadow-none ring-[1.5px] ring-inset ring-current hover:!bg-deep/10", extra]} {...away}><span><slot /></span><svg class="flex-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg></a>

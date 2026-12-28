@@ -1,0 +1,44 @@
+---
+import Blocks from "@/components/Blocks.astro";
+import PageHero from "@/components/PageHero.astro";
+import type { Crumb } from "@/data/crumbs";
+import pages from "@/data/pages.json";
+import Layout from "@/layouts/Layout.astro";
+
+// Service and legal pages, at the same paths as the current site.
+export const getStaticPaths = () => pages.map((p) => ({ params: { path: p.path }, props: { p } }));
+
+const { p } = Astro.props;
+
+// Page headings are full sentences, so the trail uses short names.
+const names: Record<string, string> = {
+  "work-with-me": "Work with me",
+  coaching: "Coaching",
+  "high-performance-coaching": "High Performance Coaching",
+  "work-with-me/speaking": "Speaking",
+  courses: "Courses",
+  "21daysmindfulness": "21 Day CALM Reset",
+  contact: "Contact",
+  "privacy-policy": "Privacy Policy",
+  "terms-and-conditions": "Terms and Conditions",
+};
+const trail = p.path.split("/").map((part, i, parts): Crumb => {
+  const at = parts.slice(0, i + 1).join("/");
+  return [names[at] ?? part, `/${at}/`];
+});
+---
+<Layout title={p.metaTitle} description={p.description} path={`/${p.path}/`}>
+  <main class="pt-[4.5rem] lg:pt-0">
+    <PageHero trail={trail} title={p.title} image={p.image ?? undefined}>
+      {p.lead.map((x) => <p>{x}</p>)}
+    </PageHero>
+    {p.sections.map((s, i) => (
+      <section class={`px-5 py-12 md:py-16 ${i % 2 ? "bg-mint" : "bg-white"}`}>
+        <div class="mx-auto max-w-[46rem] space-y-4 leading-relaxed">
+          {s.title && <h2 class="pb-3 t-h2 text-heading">{s.title}</h2>}
+          <Blocks blocks={s.blocks} />
+        </div>
+      </section>
+    ))}
+  </main>
+</Layout>

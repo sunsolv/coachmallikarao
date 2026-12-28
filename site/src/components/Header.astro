@@ -1,0 +1,66 @@
+---
+import { base } from "@/data/base";
+import { images } from "@/data/home";
+import { nav, servicePages, services, withTm } from "@/data/site";
+
+const path = Astro.url.pathname.slice(base.length);
+// These pages open on a light banner, so the header stays white with dark text there.
+const corporate = path === "/corporate-preview/";
+// The home page, the service pages and the articles list only the three services, each with its own page.
+const light = path === "/blog/" || corporate;
+// An application page shows the same menu, with its own service marked.
+const parent = ({ "/apply/inneredge/": servicePages[0], "/apply/speak-with-impact/": servicePages[1] } as Record<string, string>)[path];
+const article = path.startsWith("/blog/") || path.startsWith("/experiences/");
+const redesign = parent || article || path === "/" || servicePages.includes(path);
+const items = redesign
+  ? services.map((s, i) => ({ label: withTm(s.title), href: servicePages[i] }))
+  : nav;
+const current = (href: string) => (path === href ? "page" : parent === href ? "true" : undefined);
+---
+<header
+  data-scrolled="false"
+  class={`group fixed inset-x-0 top-0 z-30 border-b border-black/5 bg-white text-heading transition-colors duration-300 ${light ? "border-transparent lg:data-[scrolled=true]:border-black/5" : "lg:border-transparent lg:bg-transparent lg:text-white lg:data-[scrolled=true]:border-white/10 lg:data-[scrolled=true]:bg-night/90 lg:data-[scrolled=true]:backdrop-blur-md"}`}
+>
+  <div class="mx-auto flex h-[4.5rem] max-w-[72rem] items-center justify-between gap-4 px-5 transition-[height] lg:h-24 lg:group-data-[scrolled=true]:h-[4.5rem]">
+    <a href="/" class="shrink-0">
+      <img src={images.logo} alt="Mallika Rao" width={170} height={50} class={`w-[9.5rem] lg:w-[10.5rem] ${light ? "" : "lg:brightness-0 lg:invert"}`} />
+    </a>
+    <nav aria-label="Main" class="ml-auto hidden gap-7 text-sm font-semibold lg:flex">
+      {items.map((n) => (
+        <a href={n.href} aria-current={current(n.href)} class="border-b-2 border-transparent py-1 transition-colors hover:border-ember aria-[current]:border-ember">{n.label}</a>
+      ))}
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href={corporate ? "#enquiry" : "#contact"} class="btn btn-green whitespace-nowrap !min-h-9 !px-4 !py-2 !text-[0.78rem] lg:ml-5">Get in touch</a>
+      <button type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu" class="grid size-11 cursor-pointer place-items-center lg:hidden">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <ul id="mobile-menu" hidden class="border-t border-black/5 bg-white px-5 py-3 text-heading lg:hidden">
+    {items.map((n) => (
+      <li><a href={n.href} aria-current={current(n.href)} class="block py-3 font-semibold aria-[current]:text-ember-dark">{n.label}</a></li>
+    ))}
+  </ul>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("header[data-scrolled]")!;
+  const button = header.querySelector("button")!;
+  const icon = button.querySelector("path")!;
+  const menu = document.getElementById("mobile-menu")!;
+
+  const onScroll = () => { header.dataset.scrolled = String(scrollY > 24); };
+  onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+
+  const show = (open: boolean) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M3 7h18M3 12h18M3 17h18");
+  };
+  button.addEventListener("click", () => show(Boolean(menu.hidden)));
+  menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) show(false); });
+</script>

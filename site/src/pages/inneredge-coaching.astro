@@ -1,0 +1,406 @@
+---
+// InnerEdge Coaching in the new home page's design. Its words are in src/data/inneredge.ts and below.
+// It is meant to replace /high-performance-coaching/, so that address is the canonical one. Not in the sitemap.
+import { base } from "@/data/base";
+import { letterC } from "@/data/brushC";
+import { apply, benefits, bonuses, contrast, divorce, familiar, faqs, included, invoicing, losses, pillars, stages, tallies, turnaround } from "@/data/inneredge";
+import { site } from "@/data/site";
+import ClientQuote from "@/components/ClientQuote.astro";
+import ConnectCard from "@/components/ConnectCard.astro";
+import CtaLink from "@/components/CtaLink.astro";
+import Familiar from "@/components/Familiar.astro";
+import Faqs from "@/components/Faqs.astro";
+import { faqsFor } from "@/data/content";
+import Footer from "@/components/Footer.astro";
+import Tallies from "@/components/Tallies.astro";
+import Layout from "@/layouts/Layout.astro";
+import Opening from "@/components/Opening.astro";
+import "@/styles/service.css";
+
+const wrap = "mx-auto max-w-[72rem] px-5";
+const title = "InnerEdge™ Executive Coaching for Transitions | Mallika Rao";
+const description = "Navigate high-stakes career and life transitions with calm, clarity and confidence. A 1:1 6-month coaching program for leaders and founders with Mallika Rao.";
+
+// A thread that starts in a tangle on the left and runs out straight on the right.
+const thread = (seed: number) => Array.from({ length: 181 }, (_, i) => {
+  const t = i / 180, loose = (1 - t) ** 1.7;
+  const x = 14 + 182 * t + loose * 13 * Math.cos(t * 62 + seed);
+  const y = 24 + loose * 19 * Math.sin(t * 74 + seed * 1.7);
+  return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join("");
+// One square for each lost hour: a row is a working week of five eight-hour days, and the last row is the day left over.
+const hours = (week: number) => Array.from({ length: week < 4 ? 40 : 8 }, (_, h) => `M${h * 10 + Math.floor(h / 8) * 6} ${week * 12}h8v8h-8z`).join("");
+// The timeline's line: shaky at the top, straight by the last stage.
+const steadying = Array.from({ length: 161 }, (_, i) => {
+  const loose = Math.max(0, 1 - i / 125) ** 1.3;
+  return `${i ? "L" : "M"}${(20 + 17 * loose * Math.sin(i * 1.9) * Math.cos(i * 0.47)).toFixed(1)} ${(i * 6.25).toFixed(1)}`;
+}).join("");
+
+const service = {
+  "@context": "https://schema.org", "@type": "Service", name: "InnerEdge™ 1:1 Executive Coaching", serviceType: "Executive coaching",
+  description, url: `${site}/high-performance-coaching/`, provider: { "@type": "Person", name: "Mallika Rao", url: `${site}/` },
+};
+---
+<Layout title={title} description={description} path="/high-performance-coaching/">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(service)} />
+  <main id="top" class="service pt-[4.5rem] lg:pt-0">
+    {/* 1. Opening: the deep green wall behind Mallika runs on across the page, under the words and the header. */}
+    <Opening news="inneredge" logos bar={apply} photo={`${base}/images/mallika-rao-welcome-green.webp`} alt="Mallika Rao at her laptop in a cream jacket, smiling" width={1510} height={1500} style="--at: 50% 72%; --at-wide: 100% 100%; --at-bar: 100% 100%; --wide: min(63vw, 70rem)">
+      <h1>Navigate high-stakes career & life transitions with calm, clarity & confidence. <br /><i class="not-italic sm:whitespace-nowrap">—Without Burnout or Sacrifice.</i></h1>
+      <p class="pitch">A bespoke 1:1 6-month coaching program for leaders and founders to reclaim calm, clarity & sense of agency amidst career pivots, divorce, parenting or silent burnout with <strong>The InnerEdge Method.</strong></p>
+      <CtaLink href={apply} class="mt-6">Apply for InnerEdge™</CtaLink>
+      <p class="small">Personal, company, or employer-sponsored invoicing available. <span class="block">Strict confidentiality guaranteed.</span></p>
+    </Opening>
+
+    {/* 2. Does this sound familiar? */}
+    <Familiar items={familiar} lead="Select what applies to you." button="Apply for InnerEdge™" />
+
+    {/* 2b. The numbers. They count up once. */}
+    <Tallies items={tallies} />
+
+    {/* 2c. Three benefits, each with its own ring: time won back, a pulse that settles, seven strengths. */}
+    <section class="bg-white py-14 md:py-20">
+      <h2 class="sr-only">3 Key Benefits</h2>
+      <ul class={`${wrap} gains`}>
+        {benefits.map(([name, text], i) => (
+          <li data-seen>
+            <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" stroke="#d5e7e0" stroke-width="3" />
+              {i === 0 && <Fragment><path class="ink" pathLength="1" d="M50 6A44 44 0 0 1 94 50" stroke-width="6" /><path d="M50 26V50L66 59" stroke="#105d55" stroke-width="4" /></Fragment>}
+              {i === 1 && <path class="ink" pathLength="1" d="M14 50L20 32L27 68L34 34L41 62Q46 42 52 52Q58 60 65 51Q72 45 86 50" stroke-width="4.500" />}
+              {i === 2 && Array.from({ length: 7 }, (_, n) => <circle class="bead" cx={(50 + 44 * Math.sin((n / 7) * 2 * Math.PI)).toFixed(1)} cy={(50 - 44 * Math.cos((n / 7) * 2 * Math.PI)).toFixed(1)} r="6" style={`--n: ${n}`} />)}
+              {i === 2 && <text x="50" y="64" text-anchor="middle">7</text>}
+            </svg>
+            <div><h3>{name}</h3><p set:html={text} /></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <ClientQuote page="inneredge" place={0} heading="Here is what the clients are saying" client="Krishna V" role="Director, Dubai, UAE" plain story>“One major setback was hitting my career, my finances, and my sleep all at the same time. After 10 weeks of Mallika’s nervous system and boundary work, the 2 AM mental loop stopped, my decision speed came back, and <span class="marked">I handled the toughest transition of my career with a steady head.</span>”</ClientQuote>
+
+    {/* 3. The problem. */}
+    <section class="bg-sage px-5 py-14 text-center md:py-20">
+      <h2 class="mx-auto max-w-[44rem] big text-heading">You know how to perform under pressure.</h2>
+      <p class="mx-auto mt-4 max-w-[44rem] text-balance t-lead">You’ve spent years leading teams, managing complexity, and holding everything together when it counts.</p>
+      <p class="mx-auto mt-8 max-w-[52rem] text-balance firm"><strong>There’s only one problem:</strong> when a major personal or professional transition hits, the exact playbook that got you here—<i>more hours, more grit, more self-sacrifice</i>—starts <mark data-lit>quietly draining your bandwidth</mark> and stripping away your sense of agency.</p>
+    </section>
+
+    {/* 4. The setback, told as an open book: this chapter on the left, and the page that turns over to the next one on the right. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Maybe you’re standing at a crossroads you didn’t ask for.</h2>
+        <div class="book" data-seen>
+          <div class="leaf this-one">
+            <p class="opening">When a setback comes unexpectedly, you don’t just lose a role or a relationship. <mark data-lit>You lose your footing.</mark></p>
+            <p>Whether it was a sudden restructuring, a layoff, or a divorce that upended your home, finances, and time with your children—your identity, your routine, and your sense of safety shift overnight.</p>
+            <p><span class="out">From the outside,</span> people still expect you to lead, stay sharp, and keep moving. <span class="in">Inside,</span> you are dealing with shock, fatigue, brain fog, and the quiet exhaustion of trying to figure out what comes next while carrying a weight nobody else can see.</p>
+            <p>If you stay stuck in blame, regret, or bitterness, that single setback slowly becomes the lens through which you make every future decision—in your career, your relationships, your finances, and your health.</p>
+          </div>
+          <div class="leaf next-one">
+            <svg class="brushed" viewBox="0 0 100 100" aria-hidden="true"><path d={letterC} /></svg>
+            <p class="turn">You cannot build a new chapter from survival mode.</p>
+            <p>Before you make your next big move, you need a grounded, confidential process to stabilize your nervous system, release the baggage you’re carrying, and regain your footing—so this breakdown becomes the turning point that sets up a stronger, clearer chapter ahead.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="inneredge" place={1} heading="Here is what the clients are saying" client="Thomas B." role="Managing Director, UK" plain story>“Going through difficult divorce hearings was taking a serious toll on my focus and my work. Within 6 weeks, this work helped me <span class="marked">stay composed through the legal process</span> and close all formalities without losing my sanity. It helped me move on with grace.”</ClientQuote>
+
+    {/* 5. What a setback costs, in figures. Every bar, column and square is drawn to scale. */}
+    <section class="bg-mint py-14 md:py-20" aria-label="What a setback costs">
+      <div class={`${wrap} costs`}>
+        <p class="firm">In a Good Housekeeping / SupportPay survey of employees going through personal transition,</p>
+        <ul class="four">
+          {divorce.map(([share, text]) => (
+            <li data-seen><span class="amount">{share}%</span> <span class="bar" aria-hidden="true"><span style={`width: ${share}%`}></span></span>{text}</li>
+          ))}
+        </ul>
+        <div class="duo">
+          <div>
+            <p class="firm">When major loss or setbacks trigger depressive symptoms, total work-related productivity loss ranges from</p>
+            <ul class="steps" data-seen>
+              {losses.map(([share, level]) => (
+                <li><span class="amount">{share}%</span><span class="column" aria-hidden="true" style={`height: ${share * 0.22}rem`}></span><span>({level})</span></li>
+              ))}
+            </ul>
+            <p>alongside <strong>22.6%–37.0% productivity loss</strong> in daily life outside work.</p>
+          </div>
+          <div>
+            <p><span class="amount block">168 hours</span> <strong>of lost work time:</strong></p>
+            <svg class="hours" data-seen viewBox="0 0 424 58" aria-hidden="true">{[0, 1, 2, 3, 4].map((week) => <path style={`transition-delay: ${week * 180}ms`} d={hours(week)} />)}</svg>
+            <p>On average, an employee loses about 168 hours of work time in the year following a divorce—<strong>more than four full working weeks.</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 6. From … to: in every row a tangled thread runs out straight. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[60rem] text-center firm">With InnerEdge™, you go from shaken, exhausted, and running on survival mode—to <strong>steady, clear-headed, and ready for your next chapter.</strong></h2>
+        <svg width="0" height="0" class="absolute" aria-hidden="true"><linearGradient id="calming" gradientUnits="userSpaceOnUse" x1="0" x2="200" y1="0" y2="0"><stop offset="0.25" stop-color="#7d918b" /><stop offset="0.8" stop-color="#a9470b" /></linearGradient></svg>
+        <ul class="shift">
+          {contrast.map(([was, now], i) => (
+            <li data-seen style={`--wait: ${i * 0.45}s`}>
+              <p class="was"><span class="cue">You might be here…</span><span set:html={was} /></p>
+              <svg viewBox="0 0 208 48" fill="none" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="track" d={thread(i * 2.3)} stroke="#e3e8e4" /><path class="run" pathLength="1" d={thread(i * 2.3)} stroke="url(#calming)" /><polyline style={`offset-path: path("${thread(i * 2.3)}")`} points="0,0 8,0 -3,-9 8,0 -3,9" stroke="#a9470b" /></svg>
+              <p class="now"><span class="cue">Instead, you’ll…</span><span set:html={now} /></p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 text-center"><CtaLink href={apply}>Apply for InnerEdge™</CtaLink></p>
+      </div>
+    </section>
+
+    {/* 7. The offer. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={`${wrap} offer`}>
+        <img src={`${base}/images/mallika-rao-white-jacket.webp`} alt="Mallika Rao in a white jacket, seated by a window and looking to one side" width={870} height={1194} loading="lazy" sizes="auto, (min-width: 48rem) 36vw, 90vw" />
+        <div>
+          <p class="label">Introducing…</p>
+          <h2 class="mt-1 big text-heading">InnerEdge™ 1:1 Executive Coaching</h2>
+          <p class="mt-5 t-lead">InnerEdge™ is a private, high-touch executive coaching container (offered as a <strong>6-month</strong> track) built specifically for ambitious leaders, executives, and founders navigating high-stakes personal or professional transitions.</p>
+          <p class="mt-4 t-lead">This is not a bloated pre-recorded course you’ll never finish, and it’s not soft “stress management.” It is a structured, bespoke partnership combining <strong>1:1 strategy sessions, Psychology, Executive Coaching, and Mindfulness</strong>—built directly around your live decisions, your calendar, and your nervous system.</p>
+          <CtaLink href={apply} class="mt-7">Apply for InnerEdge™</CtaLink>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="inneredge" place={2} heading="Here is what the clients are saying" client="Katrin M." role="VP, Munich, Germany" plain story>“After an unexpected restructuring changed my entire role overnight, I spent months stuck in anger and second-guessing every call. After working with Mallika, my sleep stabilized, the brain fog lifted, and <span class="marked">I stepped into a new executive mandate with clear boundaries</span> and changed perspective.”</ClientQuote>
+
+    {/* 8. The game plan: what coaching returns, then the four stages, all beginning with a painted C, each standing on a higher step. */}
+    <section class="overflow-clip bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="mx-auto max-w-[54rem] text-center big text-heading">The only thing standing between you and leading through this transition with calm authority is <strong>an internal operating system built for high-stakes pressure.</strong></h2>
+        <p class="mt-6 text-center t-lead">And the ROI is measurable:</p>
+        <div class="proof">
+          <div data-seen>
+            <div class="lift" aria-hidden="true"><span style="--w: 22.4%"><b>22.4%</b></span><span style="--w: 88%"><b>88.0%</b></span></div>
+            <p>Management training alone improved productivity by <strong>22.4%</strong>—paired with 8 weeks of executive coaching, productivity jumped <strong>88.0%</strong>. <span class="source">(Olivero, Bane & Kopelman)</span></p>
+          </div>
+          <div data-seen>
+            <div class="dials" aria-hidden="true">
+              {[80, 73, 70].map((n) => <svg viewBox="0 0 100 100" fill="none" stroke-width="7"><circle cx="50" cy="50" r="44" stroke="#dcebe5" /><circle class="ink" cx="50" cy="50" r="44" pathLength="100" style={`--n: ${n}`} transform="rotate(-90 50 50)" /><text x="50" y="59" text-anchor="middle">{n}%</text></svg>)}
+              <b>7x</b>
+            </div>
+            <p>In the ICF/PwC Global Coaching Study, <strong>80%</strong> of clients reported improved self-confidence, <strong>73%</strong> improved relationships, <strong>70%</strong> improved work performance, and companies reported a <strong>median 7x ROI</strong>.</p>
+          </div>
+        </div>
+        <p class="arc-intro">Here is our <strong>4-Stage Arc</strong>—powered by the <strong>7 Inner Leadership Capabilities</strong>&NoBreak;—that takes you from surviving the storm to owning your next chapter:</p>
+        <ol class="climb">{stages.map(([name, text], i) => (
+          <li data-seen style={`--i: ${i}`}>
+            <div>
+              <p class="stage">Stage {i + 1}</p>
+              <h3><span class="c">{name[0]}<svg viewBox="0 0 100 100" aria-hidden="true">{i ? <use href="#letter-c" /> : <path id="letter-c" d={letterC} />}</svg></span>{name.slice(1)}</h3>
+              <p>{text}</p>
+            </div>
+            <span class="step" aria-hidden="true">{i + 1}</span>
+          </li>
+        ))}</ol>
+      </div>
+    </section>
+
+    {/* 9. From breakdown to breakthrough, as a timeline: the line starts out broken and shaky, steadies stage by stage, and fills as the visitor reads down. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">How We Turn a Breakdown Into a Breakthrough</h2>
+        <p class="mx-auto mt-4 max-w-[42rem] text-balance text-center t-lead">Five practical stages to re-establish stability, release the baggage, and begin your next chapter without bitterness.</p>
+        <div class="timeline">
+          {["track", "done"].map((c) => <svg class={c} viewBox="0 0 40 1000" preserveAspectRatio="none" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={steadying} /></svg>)}
+          <ol>
+            {turnaround.map(([name, text], i) => (
+              <li>
+                <span class="node" aria-hidden="true">0{i + 1}</span>
+                <div>
+                  <p class="stage">Stage 0{i + 1}</p>
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    {/* 10. Bonuses. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="big text-heading">Included Bonuses</h2>
+        <ul class="extras">
+          {bonuses.map(([name, value, text], i) => (
+            <li>
+              <p class="tag"><span>Bonus #{i + 1}</span><span>{value} Value</span></p>
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-10 text-center"><CtaLink href={apply}>Apply for InnerEdge™</CtaLink></p>
+      </div>
+    </section>
+
+    {/* 11. What leaders experience. */}
+    <ClientQuote page="inneredge" place={3} heading="Here is what the clients are saying" client="Robert K." role="Founder & CEO, Austin, USA" plain story>“I entered this 6-month coaching feeling stuck, resentful, and exhausted from putting everyone else first while my own life shifted underneath me. By month four, I had put down the baggage, renegotiated my workload, and <span class="marked">rebuilt a routine where my work, health, and family aren’t competing.</span>”</ClientQuote>
+
+    {/* 14. The difference: other coaching splits you; here three circles meet. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Most coaching splits you down the middle:</h2>
+        <div class="split">
+          <p><strong>Traditional corporate coaches</strong> focus purely on KPIs, org charts, and strategy—completely ignoring the nervous system and personal transition carrying the weight.</p>
+          <svg viewBox="0 0 20 120" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M10 0L4 18L15 34L5 52L16 70L6 88L14 104L10 120" stroke="#7d918b" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+          <p><strong>Generic wellness coaches</strong> tell you to slow down, lower your standards, and dim your ambition.</p>
+        </div>
+        <div class="whole">
+          <svg viewBox="0 0 360 340" aria-hidden="true">
+            <g fill-opacity="0.16" stroke-width="2.500"><circle cx="180" cy="115" r="105" fill="#105d55" stroke="#105d55" /><circle cx="115" cy="225" r="105" fill="#a9470b" stroke="#a9470b" /><circle cx="245" cy="225" r="105" fill="#4f9c8a" stroke="#4f9c8a" /></g>
+            <g text-anchor="middle"><text x="180" y="75">Psychology</text><text x="76" y="250">Executive</text><text x="76" y="269">Coaching</text><text x="286" y="250">Mindfulness</text><text class="core" x="180" y="194">InnerEdge™</text></g>
+          </svg>
+          <div>
+            <h3 class="firm"><strong>InnerEdge™ integrates three pillars into one pragmatic system:</strong></h3>
+            <ol>{pillars.map(([name, text]) => <li><h4>{name}</h4><p set:html={text} /></li>)}</ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* 13. Everything included, on one sheet. */}
+    <section class="bg-sage py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">Everything Included at a Glance</h2>
+        <div class="sheet">
+          <div>
+            <h3>InnerEdge™ 1:1 Executive Coaching</h3>
+            <ol>{included.map(([text, value], i) => <li><span class="no-of" aria-hidden="true">0{i + 1}</span><span set:html={text} />{value && <span class="worth">({value})</span>}</li>)}</ol>
+          </div>
+          <div class="fee">
+            <h3>Investment &amp; Employer-Sponsored Invoicing:</h3>
+            <p>Custom options for the <strong>6-Month Executive Track</strong> are shared transparently on your private Clarity Call once we confirm we’re a fit.</p>
+            <h4>Employer-Sponsored Invoicing Available</h4>
+            <p>{invoicing}</p>
+            <CtaLink href={apply} class="mt-6">Apply for InnerEdge™</CtaLink>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <ClientQuote page="inneredge" place={4} heading="Here is what the clients are saying" client="David R." role="Senior Vice President, USA" plain story>“I couldn’t talk to my board or my team about the personal setback I was handling at home, and by week three of carrying it alone I was completely depleted. Coaching helped me separate the noise from my leadership decisions and <span class="marked">get back to running my team at full clarity.</span>”</ClientQuote>
+
+    {/* 15. Mallika. */}
+    <section class="bg-mint py-14 md:py-20">
+      <div class={`${wrap} about`}>
+        <img src={`${base}/images/mallika-rao-steps.webp`} alt="Mallika Rao sitting on steps, smiling and looking up" width={940} height={1600} style="aspect-ratio: 3 / 4; object-position: 50% 17%" loading="lazy" sizes="auto, (min-width: 48rem) 34vw, 90vw" />
+        <div>
+          <p class="label">Meet Your Coach</p>
+          <h2 class="mt-1 big text-heading">Mallika Rao</h2>
+          <p class="mt-1 italic text-deep">Executive Coach • High Performance Leadership Coach • Mindfulness &amp; Meditation Teacher</p>
+          <p class="mt-5 t-lead">For more than <strong>11 years</strong>, I’ve coached <strong>1,100+ leaders</strong> through the high-stakes moments that never make it onto a LinkedIn highlight reel. Trained under <strong>Tony Robbins and Cloe Madanes</strong>, with <strong>20+ years in leadership development</strong>, <strong>9 years studying energy psychology</strong>, and <strong>16+ years (10,000+ hours)</strong> of personal mindfulness and yogic meditation practice, I bring a rare blend of razor-sharp strategic candor and deep inner steadiness.</p>
+          <p class="mt-4 t-lead">I built <strong>InnerEdge™</strong> because I watched too many brilliant executives and founders burn themselves down trying to carry massive transitions with willpower alone. My approach is simple:</p>
+          <p class="mt-3 firm"><mark data-lit><strong>Your next chapter doesn’t start when you arrive there—it starts with how you close this one.</strong></mark></p>
+        </div>
+      </div>
+    </section>
+
+    {/* 16. Not alone: words only. */}
+    <section class="bg-white px-5 py-14 text-center md:py-20">
+      <h2 class="big text-heading">You Don’t Have to Carry This Alone.</h2>
+      <p class="alone">A setback like this rarely clears itself with more grit, longer hours, or pretending you’re fine. The longer you stay in survival mode, <strong>the heavier the ripple effect gets</strong>—on your focus, your health, your sleep, and the decisions shaping your next chapter.</p>
+      <p class="alone">When you’re ready to regain your footing, clear the fog, and move forward without bitterness, <strong><mark data-lit>let’s talk.</mark></strong></p>
+      <p class="mt-9"><CtaLink href={apply}>Apply for InnerEdge™</CtaLink></p>
+    </section>
+
+    <Faqs items={await faqsFor("inneredge", faqs)} />
+
+    {/* 18. The choice: one road frays, the other runs clear. */}
+    <section class="bg-white py-14 md:py-20">
+      <div class={wrap}>
+        <h2 class="text-center big text-heading">One last question before you close this tab:</h2>
+        <p class="mx-auto mt-5 max-w-[50rem] text-balance text-center t-lead">Research shows that when executive burnout runs unchecked, <strong>quality errors jump 60%</strong>, <strong>innovation drops 41%</strong>, and <strong>presenteeism</strong>—showing up at 60% capacity—costs <strong>10x more</strong> than stepping back to reset.</p>
+        <p class="mt-8 text-center firm">Six months from now, one of two things will be true:</p>
+        <div class="roads" data-seen>
+          <svg viewBox="0 0 1000 110" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path pathLength="1" stroke="#7d918b" stroke-width="3" d="M500 4C500 40 470 48 430 50L405 38L388 62L366 40L348 64L326 44L308 66L290 50Q250 56 250 104" />
+            <path pathLength="1" stroke="#a9470b" stroke-width="5" d="M500 4C500 70 750 20 750 104" />
+          </svg>
+          <ol>
+            <li>You keep pushing through with the same old playbook—letting silent exhaustion, slipping boundaries, and reactive decisions slowly tax your health, your executive presence, and the relationships that matter most.</li>
+            <li>Or you decide that <i>this</i> transition is your turning point—and you put the right operating system, boundaries, and coach in your corner today.</li>
+          </ol>
+        </div>
+        <p class="mx-auto mt-10 max-w-[46rem] text-center big text-heading">Burnout and sacrifice are optional. <mark data-lit>Reclaiming your agency starts with one decision.</mark></p>
+        <p class="mt-7 text-center"><CtaLink href={apply} class="!px-8 !text-lg">Apply for InnerEdge™</CtaLink></p>
+      </div>
+    </section>
+  </main>
+  <Footer slot="footer"><ConnectCard slot="card" /></Footer>
+</Layout>
+
+<script>
+  import "@/scripts/reveal";
+
+  // The timeline fills down to the line being read, and each stage lights up as it is reached.
+  const timeline = document.querySelector<HTMLElement>(".timeline")!;
+  const stops = [...timeline.querySelectorAll<HTMLElement>("li")];
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fill = () => {
+      const { top, height } = timeline.getBoundingClientRect(), reached = innerHeight * 0.62 - top;
+      timeline.style.setProperty("--done", `${Math.min(1, Math.max(0, reached / height)) * 100}%`);
+      stops.forEach((s) => s.classList.toggle("ahead", s.offsetTop + 20 > reached));
+    };
+    addEventListener("scroll", () => requestAnimationFrame(fill), { passive: true });
+    addEventListener("resize", fill);
+    fill();
+  }
+</script>
+
+<style>
+  /* Not alone. */
+  .alone { max-width: 50rem; margin: 1.5rem auto 0; font-size: var(--t-24); line-height: 1.6; text-wrap: pretty; color: var(--color-heading); }
+
+  /* The setback as an open book. The sheets below the pages show as thin edges, and the right page turns over once, as the book comes into view. */
+  .book { position: relative; display: grid; margin-top: 2rem; font-size: var(--t-18); line-height: 1.55; perspective: 2400px; filter: drop-shadow(0 1.5rem 2rem rgb(9 38 41 / 0.16)); }
+  .leaf { position: relative; display: grid; align-content: center; gap: 1.1rem; padding: 2rem 1.5rem; }
+  .leaf p { text-wrap: pretty; }
+  .this-one { border-radius: 0.6rem 0.6rem 0 0; color: #3f4d50; background: linear-gradient(to top, rgb(120 96 60 / 0.16), transparent 2.5rem), var(--color-ivory); }
+  .opening { font-size: clamp(1.35rem, 2.1vw, 1.65rem); line-height: 1.35; color: var(--color-heading); }
+  .out, .in { font-weight: 600; color: var(--color-deep); }
+  .in { color: var(--brown); }
+  .next-one { overflow: hidden; border-radius: 0 0 0.6rem 0.6rem; color: rgb(255 255 255 / 0.9); background: linear-gradient(rgb(4 24 26 / 0.5), transparent 2.5rem), linear-gradient(150deg, #155f57, var(--color-heading) 70%); transform-origin: top; transition: transform 1.3s 0.35s cubic-bezier(0.35, 0.1, 0.2, 1); }
+  .unseen .next-one { transform: rotateX(-88deg); }
+  .turn { font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.25; color: #fff; }
+  .brushed { position: absolute; right: -4rem; bottom: -5rem; width: 19rem; fill: rgb(255 255 255 / 0.07); rotate: 20deg; }
+  @media (min-width: 60rem) {
+    .book { grid-template-columns: 1fr 1fr; margin-top: 2.25rem; }
+    .leaf { gap: 1.05rem; padding: 2.75rem 3rem; }
+    .this-one { border-radius: 0.6rem 0 0 0.6rem; box-shadow: -3px 3px 0 -1px #e9e2d5, -4px 4px 0 -1px #cfc6b5, -7px 7px 0 -2px #f3ede2, -8px 8px 0 -2px #cfc6b5; background: linear-gradient(to left, rgb(120 96 60 / 0.22), rgb(120 96 60 / 0.05) 2.5rem, transparent 6rem), var(--color-ivory); }
+    .next-one { gap: 1.75rem; border-radius: 0 0.6rem 0.6rem 0; box-shadow: 3px 3px 0 -1px #e9e2d5, 4px 4px 0 -1px #cfc6b5, 7px 7px 0 -2px #f3ede2, 8px 8px 0 -2px #cfc6b5; background: linear-gradient(to right, rgb(4 24 26 / 0.55), rgb(4 24 26 / 0.12) 2.5rem, transparent 6rem), linear-gradient(150deg, #155f57, var(--color-heading) 70%); transform-origin: left; }
+    .unseen .next-one { transform: rotateY(-88deg); }
+    .brushed { right: -6rem; bottom: -7rem; width: 28rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .next-one { transition: none; } }
+
+  /* What a setback costs. */
+  .costs { font-size: var(--t-18); line-height: 1.5; color: var(--color-ink); }
+  .costs p { text-wrap: pretty; }
+  .amount { font-size: clamp(2.6rem, 4.2vw, 3.4rem); font-weight: 300; line-height: 1.1; color: var(--brown); }
+  .four { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 1.5rem; margin-top: 1.5rem; }
+  .duo { display: grid; gap: 2.5rem; margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid rgb(16 93 85 / 0.2); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 0.75rem; margin: 1rem 0; }
+  .steps li { display: grid; font-size: 1rem; line-height: 1.3; }
+  .steps li > :last-child { min-height: calc(2.6em + 0.4rem); padding-top: 0.4rem; }
+  .steps .amount { font-size: clamp(1.6rem, 2.4vw, 2rem); }
+  .column { margin-top: 0.4rem; border-radius: 0.25rem 0.25rem 0 0; background: var(--brown); transform-origin: bottom; transition: scale 1.1s cubic-bezier(0.3, 0.1, 0.2, 1); }
+  .unseen .column { scale: 1 0; }
+  .hours { width: 100%; margin: 1.1rem 0 1rem; fill: var(--brown); }
+  .hours path { transition: opacity 0.6s; }
+  .hours.unseen path { opacity: 0; }
+  @media (min-width: 48rem) { .duo { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) {
+    .four { grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
+    .duo { gap: 5rem; margin-top: 3rem; padding-top: 3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .column, .hours path { transition: none; } }
+</style>

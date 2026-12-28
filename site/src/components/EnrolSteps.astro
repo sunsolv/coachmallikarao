@@ -1,0 +1,11 @@
+---
+// How enrolment works, in one small line under a main button of a service page.
+import { enrol } from "@/data/speak";
+interface Props { steps?: string[] }
+const { steps = enrol } = Astro.props;
+---
+<ol aria-label="How Enrollment Works">{steps.map((step, i) => <li>{i + 1}. {step}{i < steps.length - 1 && <span aria-hidden="true"> →</span>}</li>)}</ol>
+
+<style>
+  ol { display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; margin-top: 0.9rem; font-size: 0.95rem; line-height: 1.5; }
+</style>

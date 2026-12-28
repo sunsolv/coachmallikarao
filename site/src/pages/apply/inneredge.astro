@@ -1,0 +1,92 @@
+---
+import { base } from "@/data/base";
+import ApplicationForm from "@/components/ApplicationForm";
+import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import CtaLink from "@/components/CtaLink.astro";
+import Opening from "@/components/Opening.astro";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/service.css";
+
+const wrap = "mx-auto max-w-[72rem] px-5";
+const ready = [
+  "Strengthen your leadership and executive presence.",
+  "Develop greater confidence, self-trust and emotional steadiness.",
+  "Recognise and transform patterns that may be limiting your growth.",
+  "Navigate professional and personal transitions with greater clarity.",
+  "Build meaningful work, financial prosperity and fulfilling relationships.",
+  "Create a life that feels as good as the success you are building.",
+];
+// What sits beneath: calm on the surface, unsettled below it.
+const beneath = Array.from({ length: 121 }, (_, i) => `${i ? "L" : "M"}${(4 + i * 4.93).toFixed(1)} ${(38 + 13 * Math.sin(i * 1.7) * Math.sin(i * 0.31 + 1)).toFixed(1)}`).join("");
+---
+<Layout title="Apply for 1:1 InnerEdge™ Mentorship with Mallika Rao" description="Apply for InnerEdge™, 1:1 mentorship with Mallika Rao for leaders, senior professionals and founders who want to lead with calm, clarity and confidence." path="/apply/inneredge/">
+  <main data-apply class="service pt-[4.5rem] lg:pt-0">
+    <Opening short photo={`${base}/images/mallika-rao-green.webp`} alt="Mallika Rao at her laptop in a cream jacket, smiling" width={1280} height={1172} style="--at-wide: 60% 12%">
+      <Breadcrumbs left trail={[["InnerEdge™ application", "/apply/inneredge/"]]} />
+      <h1>Apply for 1:1 InnerEdge™ Mentorship with Mallika</h1>
+      <p class="pitch">Thank you for your interest in working with me. I’m happy you’re here!</p>
+      <CtaLink href="#application" class="mt-6">Start your application</CtaLink>
+    </Opening>
+
+    <section class="bg-sage px-5 py-14 text-center md:py-20">
+      <h2 class="mx-auto max-w-[56rem] firm">I believe you can build an extraordinary career, create meaningful work, enjoy financial abundance and have a life you genuinely love — without constantly compromising your wellbeing to get there.</h2>
+      <p class="mx-auto mt-6 max-w-[46rem] big text-heading">And that journey begins with <mark data-lit>your inner work.</mark></p>
+    </section>
+
+    <section class="bg-white py-14 md:py-20">
+      <div class={`${wrap} work`}>
+        <div>
+          <p class="t-lead">I work with <strong>ambitious leaders, senior professionals and founders</strong> who are ready to grow beyond their current limitations, strengthen their leadership and executive presence, and create their next chapter with greater calm, clarity and confidence.</p>
+          <p class="mt-5 firm">Our work goes beyond setting goals or developing new habits.</p>
+          <svg viewBox="0 0 600 60" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 14H596" stroke="#105d55" stroke-width="2.500" />
+            <path d={beneath} stroke="#a9470b" stroke-width="2" />
+          </svg>
+          <p class="t-lead">Together, we explore <strong>what sits beneath your current experiences</strong>: your beliefs, identity, conditioning, emotional patterns, self-concept and the ways these influence how you lead, make decisions, relate to others and experience success.</p>
+          <p class="mt-4 t-lead">Through personalised coaching, mindfulness, meditation and deeper inner work, I help you reconnect with who you truly are, develop greater self-trust and create meaningful changes in the way you lead and live.</p>
+        </div>
+        <div>
+          <h2 class="firm">InnerEdge™ is for you if you’re ready to:</h2>
+          <ul class="ready">
+            {ready.map((r) => <li data-seen><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ink" pathLength="1" d="M4 13L9.500 18.500L21 5" /></svg>{r}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {/* A letter from Mallika, signed with her photo. */}
+    <section class="bg-ivory px-5 py-14 md:py-20">
+      <div class="letter">
+        <p class="firm">I work with a small number of clients at a time so that each mentorship receives the attention, depth and personal support it deserves.</p>
+        <p class="mt-5 t-lead">This application helps me understand where you are today, what you want to create, the challenges you’re navigating and whether InnerEdge™ is the right fit for you.</p>
+        <p class="mt-4 t-lead">Please answer the questions honestly and thoughtfully. <strong>There are no perfect answers.</strong></p>
+        <p class="mt-4 t-lead">I personally review every application and will get back to you regarding the next steps.</p>
+        <p class="mt-4 t-lead">I’m looking forward to learning more about you.</p>
+        <div class="mt-7 flex items-center gap-5">
+          <img src={`${base}/images/mallika-rao-laptop.webp`} alt="" width={1084} height={1355} loading="lazy" sizes="6rem" class="size-20 flex-none rounded-full object-cover object-[50%_12%]" />
+          <p class="leading-normal">Warmly,<br /><span class="text-[length:var(--t-24)] italic text-heading">Mallika Rao</span><br />Executive Coach | Leadership &amp; Mindfulness Mentor</p>
+        </div>
+        <p class="mt-3 text-[0.95rem] italic">Helping leaders and founders build successful lives and careers with calm, clarity and confidence.</p>
+      </div>
+    </section>
+
+    <section id="application" class="scroll-mt-16 bg-mint px-5 py-10 md:py-16">
+      <ApplicationForm client:load />
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .work { display: grid; gap: 2.75rem; }
+  .work > div > svg { width: 100%; margin: 1.25rem 0; }
+  .ready { margin-top: 0.75rem; }
+  .ready li { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); font-size: var(--t-18); line-height: 1.45; text-wrap: pretty; color: var(--color-ink); }
+  .ready li:first-child { border: 0; }
+  .ready svg { flex: none; }
+  .letter { max-width: 46rem; margin: 0 auto; }
+  @media (min-width: 64rem) { .work { grid-template-columns: 7fr 5fr; gap: clamp(3rem, 6vw, 5.5rem); align-items: center; } }
+</style>
+
+<script>
+  import "@/scripts/reveal";
+</script>

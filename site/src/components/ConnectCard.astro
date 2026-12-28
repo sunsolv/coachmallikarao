@@ -1,0 +1,113 @@
+---
+// The contact card for the new design: same words and form as Footer.astro, with a guided feel.
+// Each of Mallika's sentences lights up when the visitor reaches the part of the form it speaks about.
+import ContactForm from "@/components/ContactForm";
+import SocialIcon from "@/components/SocialIcon.astro";
+import { socials } from "@/data/site";
+---
+<div id="connect-card" class="card">
+  <div class="side">
+    <div class="words">
+      <h2>Let’s connect.</h2>
+      <div class="guide">
+        <p>If you are considering working with me, we start with a conversation.</p>
+        <p>Tell me a little about where you are in your professional or personal journey, what’s challenging you, and what you want to achieve.</p>
+        <p>I personally review all applications and respond.</p>
+      </div>
+      <div class="follow">
+        <p>Follow Mallika on Social Media:</p>
+        <ul>
+          {socials.map(([name, href]) => (
+            <li><a href={href} aria-label={name}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><SocialIcon name={name} /></svg></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="form"><ContactForm client:visible={{ rootMargin: "600px" }} /></div>
+</div>
+
+<style>
+  /* Mallika's words sit straight on the footer's pale green; the form is the one white card. */
+  .card { display: grid; gap: 1.75rem; max-width: 69.5rem; margin: 0 auto; }
+  .side { display: flex; }
+  .words { display: flex; flex: 1; flex-direction: column; padding: 0 0.25rem; }
+  h2 { font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.3; font-weight: 400; color: var(--color-heading); }
+  .guide { --done: 1; position: relative; display: grid; gap: 0.8rem; margin-top: 1.1rem; padding-left: 1.5rem; font-size: 1.06rem; line-height: 1.55; }
+  .guide::before, .guide::after { content: ""; position: absolute; inset: 0.3rem auto 0.3rem 0; width: 3px; border-radius: 3px; background: rgb(16 93 85 / 0.18); }
+  .guide::after { background: #f0ac0b; transform: scaleY(var(--done)); transform-origin: top; transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  .guide p { position: relative; text-wrap: pretty; color: #3f4d50; transition: color 0.4s; }
+  .guide.on p { color: #56666a; }
+  .guide.on p.now { color: var(--color-ink); }
+  /* A gold bead on the line marks the sentence that speaks about this part of the form. */
+  .guide p::before { content: ""; position: absolute; z-index: 1; top: 0.42em; left: calc(-1.5rem - 5.5px); width: 14px; height: 14px; border: 3px solid var(--color-sage); border-radius: 50%; background: #d9930a; scale: 0; transition: scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .guide.on p.now::before { scale: 1; }
+  .follow { margin-top: auto; padding-top: 1.4rem; font-size: 0.95rem; color: #3f4d50; }
+  .follow ul { display: flex; gap: 0.7rem; margin-top: 0.55rem; }
+  .follow a { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; color: var(--color-deep); background: #fff; transition: background 0.25s, color 0.25s, translate 0.25s; }
+  .follow a:hover { background: var(--color-ember-dark); color: #fff; translate: 0 -3px; }
+  .form { display: grid; overflow: hidden; border-radius: 1.5rem; background: #fff; box-shadow: 0 24px 60px -36px rgb(9 38 41 / 0.4); }
+  .form :global(astro-island) { display: grid; }
+
+  /* The form itself is the shared one; only its look changes here. */
+  .form :global(form) { gap: 1.1rem 1rem; padding: 1.75rem 1.25rem; }
+  .form :global(legend), .form :global(form > div > label) { font-size: 1rem; }
+  .form :global(fieldset > div) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 0.6rem; }
+  .form :global(fieldset label) { --i: none; flex-direction: column; justify-content: center; gap: 0.4rem; min-height: 5.1rem; padding: 0.5rem; border-radius: 1rem; font-size: 1rem; background: var(--color-mint); transition: background 0.25s, color 0.25s, border-color 0.25s, translate 0.25s; }
+  .form :global(fieldset label:hover) { translate: 0 -2px; }
+  .form :global(fieldset label:has(:checked)) { background: var(--color-deep); }
+  .form :global(fieldset label::before) { content: ""; width: 1.65rem; height: 1.65rem; background: currentColor; mask: var(--i) center / contain no-repeat; }
+  .form :global(fieldset label:nth-child(1)) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1v3l3.500-3H15a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z'/%3E%3Cpath d='M20 9a2 2 0 0 1 1 1.700V16a2 2 0 0 1-2 2h-.5v2.500L15.500 18H12'/%3E%3C/svg%3E"); }
+  .form :global(fieldset label:nth-child(2)) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6'/%3E%3C/svg%3E"); }
+  .form :global(fieldset label:nth-child(3)) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3'/%3E%3Ccircle cx='5' cy='10' r='2'/%3E%3Ccircle cx='19' cy='10' r='2'/%3E%3Cpath d='M7 19v-1a5 5 0 0 1 10 0v1M2 18v-.5A3 3 0 0 1 5 14.500M22 18v-.5a3 3 0 0 0-3-3'/%3E%3C/svg%3E"); }
+  .form :global(fieldset label:nth-child(4)) { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12h.01M12 12h.01M16 12h.01' stroke-width='2.400'/%3E%3C/svg%3E"); }
+  .form :global(input:not([type="radio"])), .form :global(textarea) { margin-top: 0.4rem; padding: 0.7rem 2.9rem 0.7rem 1rem; border-radius: 0.85rem; border-color: rgb(16 93 85 / 0.45); font-size: 1.06rem; background: #fff no-repeat right 0.9rem top 0.85rem / 1.35rem; }
+  .form :global(input::placeholder) { color: var(--color-body); }
+  /* A tick once an answer is complete. */
+  .form :global(input:user-valid), .form :global(textarea:user-valid) { border-color: var(--color-deep); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23105d55'/%3E%3Cpath d='M7 12.500l3.300 3.300L17 9' fill='none' stroke='white' stroke-width='2.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  .form :global(textarea) { min-height: 6.25rem; max-height: 16rem; resize: none; line-height: 1.5; field-sizing: content; }
+  .form :global(form p) { font-size: 0.875rem; }
+  .form :global(button.btn) { min-height: 3.25rem !important; font-size: 1.06rem; transition: background 0.4s, translate 0.25s; }
+  .form.whole :global(button.btn) { background: var(--color-ember-dark); }
+  .form.whole :global(button.btn::after) { content: "→" / ""; margin-left: 0.6rem; transition: translate 0.25s; }
+  .form.whole :global(button.btn:hover::after) { translate: 0.3rem 0; }
+
+  @media (min-width: 40rem) {
+    .form :global(form) { padding: 2rem; }
+    .form :global(fieldset > div) { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (min-width: 60rem) {
+    .card { grid-template-columns: 5fr 7fr; gap: clamp(2rem, 4.5vw, 4.5rem); }
+    .words { padding: 1.5rem 0 0.75rem; }
+    .guide { gap: 1.35rem; margin-top: 1.9rem; font-size: 1.125rem; }
+    .form :global(form) { padding: 2.25rem 2.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card *, .card *::before, .card *::after { transition: none !important; } }
+</style>
+
+<script>
+  const card = document.getElementById("connect-card")!;
+  const guide = card.querySelector<HTMLElement>(".guide")!;
+  const lines = [...guide.querySelectorAll("p")];
+  const side = card.querySelector<HTMLElement>(".form")!;
+  const light = (n: number) => { guide.classList.toggle("on", n >= 0); lines.forEach((l, i) => l.classList.toggle("now", i === n)); };
+
+  // The gold line grows with each finished answer.
+  const measure = () => {
+    const form = side.querySelector("form");
+    const fields = [...(form?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[required]") ?? [])];
+    const done = fields.filter((f) => f.value.trim() && f.validity.valid).length;
+    side.classList.toggle("whole", Boolean(form) && done === fields.length);
+    guide.style.setProperty("--done", form ? String(0.14 + (0.86 * done) / fields.length) : "1");
+    return done === fields.length;
+  };
+  const step = (target: EventTarget | null) => (target instanceof HTMLTextAreaElement ? 1 : target instanceof HTMLButtonElement ? 2 : 0);
+  side.addEventListener("focusin", (e) => { measure(); light(step(e.target)); });
+  side.addEventListener("input", measure);
+  side.addEventListener("focusout", (e) => { if (!side.contains(e.relatedTarget as Node | null)) light(measure() ? 2 : -1); });
+  // After sending, the form is replaced by the thank-you note, and back again for another message.
+  new MutationObserver(() => { measure(); if (!side.querySelector("form")) light(2); }).observe(side, { childList: true, subtree: true });
+  // Answers can already be there: filled in by the browser, or by the choices higher up this page.
+  new IntersectionObserver(([seen]) => { if (seen.isIntersecting) measure(); }).observe(side);
+  measure();
+</script>

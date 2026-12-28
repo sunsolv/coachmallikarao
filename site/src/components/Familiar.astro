@@ -1,0 +1,76 @@
+---
+// "Does this sound familiar?": tick boxes in the look of the home page's "What brings leaders into the room". What is ticked is carried into the contact form.
+import CtaLink from "@/components/CtaLink.astro";
+interface Props { items: string[]; /** A question above the boxes. */ question?: string; /** How to answer. */ lead: string; button: string }
+const { items, question, lead, button } = Astro.props;
+---
+<section class="bg-white py-14 md:py-20">
+  <div class="mx-auto max-w-[72rem] px-5" id="familiar">
+    <h2 id="familiar-title" class="text-center big text-heading">Does this sound familiar?</h2>
+    {question && <p class="mt-3 text-center firm">{question}</p>}
+    <p class="mt-3 text-center t-lead"><span class="font-semibold text-ember-dark">{lead}</span></p>
+    <ul class="signs" role="group" aria-labelledby="familiar-title">
+      {items.map((words) => (
+        <li>
+          <label>
+            <input type="checkbox" value={words} />
+            <svg class="tick" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.500 3.600C10 2.700 16 3 20.300 3.900C21 9 20.900 15 20 20.400C15 21 9 21.200 3.800 20.300C3 15 3.200 9 4.100 2.900" stroke-width="1.700" />
+              <path class="mark" pathLength="1" d="M6.500 12.500L11 17L22.500 2.500" stroke-width="3" />
+            </svg>
+            <span set:html={words.replace(/\S+-\S+$/, (last) => `<i class="whitespace-nowrap not-italic">${last}</i>`)} />
+          </label>
+        </li>
+      ))}
+    </ul>
+    <div class="next">
+      <p role="status"></p>
+      <CtaLink href="#contact">{button}</CtaLink>
+    </div>
+  </div>
+</section>
+
+<script>
+  // What is ticked becomes the first draft of the visitor's message, as on the home page.
+  const familiar = document.getElementById("familiar")!;
+  const ticked = () => [...familiar.querySelectorAll<HTMLInputElement>("input:checked")];
+  const tell = () => {
+    const total = ticked().length;
+    familiar.querySelector(".next p")!.textContent = total ? `You ticked ${total}. I’ll add ${total === 1 ? "it" : "them"} to your message.` : "";
+  };
+  familiar.addEventListener("change", tell);
+  tell(); // the browser may bring earlier ticks back
+  let draft = "";
+  familiar.querySelector(".next a")!.addEventListener("click", () => {
+    const message = document.querySelector<HTMLTextAreaElement>("#c-message");
+    // Never overwrite something the visitor wrote or edited.
+    if (!message || (message.value.trim() && message.value !== draft)) return;
+    draft = ticked().length ? `What sounds familiar to me:\n${ticked().map((x) => `• ${x.value}`).join("\n")}\n` : "";
+    message.value = draft;
+  });
+</script>
+
+<style>
+  .signs { display: grid; gap: 0.35rem 0; margin-top: 1.25rem; }
+  .signs label { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; margin-left: -0.9rem; padding: 0.55rem 0.9rem; border-radius: 1.5rem; cursor: pointer; font-size: 1.1rem; line-height: 1.4; color: var(--color-ink); }
+  .signs label:has(:focus-visible) { outline: 3px solid var(--color-deep); outline-offset: 1px; }
+  .signs input { position: absolute; opacity: 0; }
+  .signs label span { text-wrap: wrap; }
+  .tick { flex: none; stroke: var(--color-deep); }
+  .mark { stroke: var(--color-ember-dark); stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s 0.05s, opacity 0.1s; }
+  :checked ~ .tick .mark { stroke-dashoffset: 0; opacity: 1; }
+  @media (hover: hover) { .signs label:hover :not(:checked) ~ .tick .mark { stroke-dashoffset: 0; opacity: 0.3; } }
+  .next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; margin-top: 1.75rem; }
+  .next p { font-size: var(--t-24); color: var(--color-heading); }
+  .next p:empty { display: none; }
+  @media (min-width: 40rem) {
+    .signs { grid-template-columns: 1fr 1fr; gap: 0.6rem 2rem; }
+    .next { justify-content: center; margin-top: 2.25rem; }
+  }
+  @media (min-width: 64rem) {
+    .signs { grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 2rem; }
+    .signs li { padding: 0.45rem 1.25rem 0.45rem 2rem; border-left: 1px solid rgb(16 93 85 / 0.22); }
+    .signs li:nth-child(3n + 1) { padding-left: 0; border: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mark { transition: none; } }
+</style>

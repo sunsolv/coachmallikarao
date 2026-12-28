@@ -1,0 +1,12 @@
+---
+import { pageCount, pageHref } from "@/data/blogPaging";
+
+type Props = { to: number; label: string; arrow: string };
+const { to, label, arrow } = Astro.props;
+const item = "grid h-8 min-w-8 place-items-center rounded-full border border-deep/20 bg-white text-sm font-semibold text-heading sm:h-10 sm:min-w-10";
+const link = `${item} transition hover:border-deep hover:bg-deep hover:text-white`;
+
+---
+{to < 1 || to > pageCount
+  ? <span aria-hidden="true" class={`${item} opacity-35`}>{arrow}</span>
+  : <a href={pageHref(to)} aria-label={label} class={link}>{arrow}</a>}

@@ -1,0 +1,27 @@
+---
+// The trail starts at Home; the last item is the current page. The same list feeds Google's BreadcrumbList.
+import type { Crumb } from "@/data/crumbs";
+import { site } from "@/data/site";
+
+type Props = { trail: Crumb[]; onLight?: boolean; left?: boolean };
+const { trail, onLight, left } = Astro.props;
+const items: Crumb[] = [["Home", "/"], ...trail];
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: site + href })),
+};
+---
+<nav aria-label="Breadcrumb" class={`mb-3 ${left ? "text-sm" : "text-xs"} ${onLight ? "text-heading" : "text-white"}`}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
+  <ol class:list={["flex flex-wrap items-center gap-x-2 gap-y-1", !left && "justify-center"]}>
+    {items.map(([name, href], i) => (
+      <li class="flex min-w-0 items-center gap-2">
+        {i > 0 && <span aria-hidden="true" class={onLight ? "text-ember-dark" : "text-[#ffb07a]"}>›</span>}
+        {i === items.length - 1
+          ? <span aria-current="page" class="max-w-[11rem] truncate opacity-75 sm:max-w-[24rem]">{name}</span>
+          : <a href={href} class="py-0.5 font-semibold hover:underline">{name}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>

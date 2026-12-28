@@ -1,0 +1,109 @@
+---
+import { count, thread } from "@/data/threads";
+
+/** Composed outside, tangled inside: Mallika's brush circle holds a tangle that settles into calm rings as the visitor reads the last lines. */
+const signs = [
+  "Your calendar belongs to everyone else’s urgency.",
+  "Your mind keeps running simulations long after the laptop closes.",
+  "Your boundaries slip because saying no feels heavier than carrying it yourself.",
+  "You look composed in the room—while quietly running on fumes.",
+];
+// One round brush stroke: it starts full at the upper right, runs almost all the way round and thins out as the paint dries.
+const stroke = (radius: number, from: number, to: number, full: number, dry: number) => {
+  const edge = (side: 1 | -1) => Array.from({ length: 91 }, (_, k) => {
+    const f = side === 1 ? k / 90 : 1 - k / 90;
+    const a = ((from + (to - from) * f) * Math.PI) / 180;
+    const half = ((full + (dry - full) * f) / 2) * Math.min(1, f * 14 + 0.25) * (1 + 0.08 * Math.sin(f * 23));
+    const reach = radius + side * half + 2.5 * Math.sin(f * 5);
+    return `${(200 + reach * Math.cos(a)).toFixed(1)} ${(200 + reach * Math.sin(a)).toFixed(1)}`;
+  });
+  return `M${[...edge(1), ...edge(-1)].join("L")}Z`;
+};
+const brush = stroke(170, -52, 287, 24, 5) + stroke(188, -35, 205, 2.5, 0.6) + stroke(152, 20, 262, 2, 0.6);
+// The same circle, small and bold enough to stand in front of a line of text.
+const bead = stroke(150, -52, 280, 74, 22);
+---
+
+<section class="composed bg-mint px-5 py-14 md:py-10">
+  <div class="scene mx-auto max-w-[70rem]">
+    <div class="outside">
+      <h2 class="text-heading">Holding it together on the outside shouldn’t cost you <br /><em>everything on the inside.<svg class="line" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C40 4 120 2 298 4C230 5 160 7 96 9.5C140 9 190 9 226 10.5C150 10.5 70 12 6 13C1 13 0 10 2 9Z" /></svg></em></h2>
+      <p class="mt-6 text-heading">On paper, you know how to deliver. You lead teams, manage complexity, and make high-stakes calls under pressure.</p>
+      <p class="mt-3">But when a major transition hits—a divorce, single parenting, corporate restructuring, layoff, promotion, career pivot, or financial setback—the old playbook of more hours, more grit, and more self-sacrifice <strong class="font-semibold text-heading">stops working.</strong></p>
+    </div>
+    <svg class="enso" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+      <circle cx="200" cy="200" r="160" fill="#fff" />
+      <circle class="glow" cx="200" cy="200" r="150" fill="url(#composed-glow)" />
+      <defs><radialGradient id="composed-glow"><stop stop-color="#ffd98a" stop-opacity="0.75" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient></defs>
+      {Array.from({ length: count }, (_, i) => <path class="thread" d={thread(i, 1)} />)}
+      <path class="brush" d={brush} />
+    </svg>
+    <div class="inside">
+      <ul>{signs.map((s) => <li><svg class="bead" viewBox="0 0 400 400" aria-hidden="true"><path d={bead} /></svg>{s}</li>)}</ul>
+      <div class="answer">
+        <p>You don’t need another productivity hack or a lecture to “slow down.”</p>
+        <p class="last mt-1 text-heading">You need an <em>internal operating system</em> that matches the scale of the life you are leading.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .composed { font-size: var(--t-18); line-height: 1.5; }
+  h2 { font-size: clamp(min(1.75rem, 7.8vw), 2.8vw, 2.4rem); line-height: 1.25; font-weight: 400; text-wrap: balance; }
+  /* Three touches of the brush: under the key words, in front of each sign, and on the answer. */
+  h2 em { position: relative; display: inline-block; white-space: nowrap; }
+  .line { position: absolute; left: -0.1em; bottom: -0.2em; width: calc(100% + 0.2em); height: 0.26em; }
+  .line, .bead { fill: #a9470b; }
+  .bead { flex: none; width: 1.05em; height: 1.05em; margin-top: 0.24em; }
+  .last em { color: #a9470b; }
+  .scene { display: grid; gap: 1.75rem; }
+  .enso { justify-self: center; width: min(19rem, 78vw); height: auto; }
+  .brush { fill: #a9470b; }
+  .thread { stroke: var(--color-deep); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.75; }
+  .thread:nth-of-type(2n) { stroke: #2b7365; opacity: 0.55; }
+  .glow { opacity: 0; transition: opacity 2.5s 1.5s; }
+  .settled .glow { opacity: 1; }
+  li { display: flex; gap: 0.7em; padding-block: 0.65rem; color: var(--color-heading); border-top: 1px solid #c5ddd6; text-wrap: pretty; }
+  .answer { padding-top: 1.1rem; border-top: 1px solid #c5ddd6; }
+  .last { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.35; text-wrap: balance; }
+  /* From tablets up: the circle on the left, all the words on the right. */
+  @media (min-width: 48rem) {
+    .scene { grid-template-columns: 1.9fr 3.1fr; gap: 1.1rem clamp(1.75rem, 3.6vw, 3.5rem); }
+    .enso { grid-area: 1 / 1 / 3 / 2; align-self: center; width: 100%; }
+    .outside { grid-area: 1 / 2; }
+    .inside { grid-area: 2 / 2; }
+  }
+  @media (min-width: 64rem) { .composed { font-size: 1.0625rem; } }
+</style>
+
+<script>
+  import { count, thread } from "@/data/threads";
+
+  const section = document.querySelector<HTMLElement>(".composed")!;
+  const paths = section.querySelectorAll(".thread");
+  const settle = () => {
+    section.classList.add("settled");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return paths.forEach((p, i) => p.setAttribute("d", thread(i, 0)));
+    const began = performance.now();
+    const step = (now: number) => {
+      let busy = false;
+      for (let i = 0; i < count; i++) {
+        // The outer threads settle first, the innermost last.
+        const t = Math.min(1, Math.max(0, (now - began - i * 350) / 3600));
+        if (t < 1) busy = true;
+        paths[i].setAttribute("d", thread(i, 0.5 + Math.cos(Math.PI * t) / 2));
+      }
+      if (busy) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  // On computers the last lines and the circle share the screen. On phones the circle comes earlier, so it settles while it is in view.
+  const small = matchMedia("(max-width: 47.99rem)").matches;
+  const watch = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    watch.disconnect();
+    setTimeout(settle, 1600);
+  }, small ? { rootMargin: "0px 0px -45% 0px" } : { threshold: 0.6 });
+  watch.observe(section.querySelector(small ? ".enso" : ".answer")!);
+</script>

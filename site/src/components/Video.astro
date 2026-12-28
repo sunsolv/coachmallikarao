@@ -1,0 +1,24 @@
+---
+// Loads the YouTube player only after a click, so the page stays fast.
+type Props = { id: string; title: string };
+const { id, title } = Astro.props;
+---
+<div class="aspect-video overflow-hidden rounded-2xl bg-night shadow-lift">
+  <button type="button" data-video={id} data-title={title} aria-label={`Play video: ${title}`} class="group relative block size-full cursor-pointer">
+    <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" class="size-full object-cover" />
+    <span aria-hidden="true" class="absolute inset-0 grid place-items-center"><span class="grid size-14 place-items-center rounded-full bg-ember text-xl text-night transition-transform group-hover:scale-110">▶</span></span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("button[data-video]").forEach((button) => button.addEventListener("click", () => {
+    const player = document.createElement("iframe");
+    player.src = `https://www.youtube-nocookie.com/embed/${button.dataset.video}?autoplay=1`;
+    player.title = button.dataset.title!;
+    player.allow = "autoplay; encrypted-media; picture-in-picture";
+    player.allowFullscreen = true;
+    player.className = "size-full";
+    button.replaceWith(player);
+    player.focus();
+  }));
+</script>

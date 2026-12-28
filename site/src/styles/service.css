@@ -1,0 +1,305 @@
+/* The design shared by the service pages (InnerEdge, Speak with Impact). Sizes and colours follow the home page.
+   Everything sits inside <main class="service">; what only one page uses stays in that page. */
+@keyframes enter { from { transform: translateX(-100%); } to { transform: translateX(-50%); } }
+@keyframes run { from { transform: translateX(-50%); } to { transform: none; } }
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+
+.service {
+  /* The same type and sizes as the new home page. */
+  & { --font-serif: var(--font-sans); --brown: #a9470b; --t-42: clamp(1.75rem, 3.4vw, 2.625rem); --t-36: clamp(1.5rem, 2.9vw, 2.25rem); --t-30: clamp(1.35rem, 2.4vw, 1.875rem); --t-24: clamp(1.25rem, 1.9vw, 1.5rem); --t-18: 1.125rem; }
+  strong, b { font-weight: 600; }
+  .t-lead { font-size: var(--t-18); line-height: 1.6; text-wrap: pretty; }
+  .big { font-size: var(--t-42); line-height: 1.3; font-weight: 400; text-wrap: balance; }
+  .firm { font-size: var(--t-24); line-height: 1.5; font-weight: 400; text-wrap: balance; color: var(--color-heading); }
+  .label { font-size: var(--t-18); font-weight: 400; color: #2b7365; }
+  .stage { font-size: 0.95rem; color: #2b7365; }
+  .source { font-size: 0.875rem; font-style: italic; color: #5c6a6a; }
+  /* --lit runs from 0 to 1 as a line moves up the screen; without the script everything is simply clear. */
+  mark { color: inherit; background: linear-gradient(#f4dccd, #f4dccd) no-repeat 0 88% / calc(var(--lit, 1) * 100%) 42%; }
+  .ink { stroke: var(--brown); stroke-dasharray: 1; transition: stroke-dashoffset 1.2s cubic-bezier(0.45, 0, 0.2, 1); }
+  .unseen .ink { stroke-dashoffset: 1; }
+
+  /* 1. Opening */
+  .open { display: flow-root; position: relative; isolation: isolate; overflow: clip; color: rgb(255 255 255 / 0.85); background: var(--color-night); }
+  .shot { overflow: clip; mask-image: linear-gradient(#000 40%, rgb(0 0 0 / 0.4) 78%, transparent 98%); }
+  .shot img { filter: contrast(1.045) saturate(1.04); width: 100%; aspect-ratio: 8 / 7; object-fit: cover; object-position: var(--at, 70% 40%); }
+  @media (max-width: 47.99rem) { .open:has(.strip:not([hidden])) .shot img { aspect-ratio: 4 / 3; } }
+  .short .shot img { aspect-ratio: 4 / 3; }
+  .say { padding: 0.25rem 1.25rem 2.5rem; }
+  .strip { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 1.25rem; min-height: 3.25rem; margin: 0.6rem 0.6rem 0; padding: 0.5rem 3.25rem 0.5rem 0.5rem; border-radius: 0.75rem; color: #fff; background: rgb(165 211 214 / 0.16); backdrop-filter: blur(10px); }
+  .strip[hidden] { display: none; }
+  .strip a { flex: 1; min-width: 0; border-radius: 0.5rem; }
+  /* The message comes in from the left edge and runs to the right, then loops at the same pace. */
+  @media (prefers-reduced-motion: no-preference) { .strip .marquee-track { animation: enter 36s linear backwards, run 36s 36s linear infinite; } }
+  .strip a:focus-visible .marquee-track { animation-play-state: paused; }
+  .news { flex-shrink: 0; padding-right: 5rem; font-size: 1rem; line-height: 2.1rem; white-space: nowrap; }
+  .news i { margin-inline: 0.6rem; font-style: normal; color: #f0a673; }
+  .news b { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; margin-left: 0.6rem; border-radius: 50%; font-weight: 500; background: #a9470b; transition: background 0.2s; }
+  .strip a:hover b { background: #c75510; }
+  @media (prefers-reduced-motion: reduce) { .strip .marquee { mask-image: none; } .strip .marquee-track { width: auto; justify-content: center; } .news { flex-shrink: 1; padding: 0; line-height: 1.5; white-space: normal; text-align: center; } }
+  .strip button { position: absolute; right: 0.35rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.5rem; cursor: pointer; }
+  .strip button:hover { background: rgb(255 255 255 / 0.12); }
+  .open .label { color: #a5d3d3; }
+  .open h1 { color: #fff; }
+  @media (min-width: 64rem) {
+    .open { display: grid; align-items: center; min-height: 100svh; }
+    /* The home page's shading: only the side with the words and the foot under the logos are shaded, so the photo itself stays clear. */
+    .open::before { content: ""; position: absolute; z-index: -2; inset: 0; background: var(--wall) center / 100% 100% no-repeat; }
+    .open::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background:
+      linear-gradient(to top, color-mix(in srgb, var(--color-night) 95%, transparent) 10%, color-mix(in srgb, var(--color-night) var(--foot, 62%), transparent) 50%, transparent) bottom / 100% 13rem no-repeat,
+      linear-gradient(color-mix(in srgb, var(--color-night) 50%, transparent), transparent) top / 100% 8rem no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, var(--color-night) 82%, transparent) 8%, color-mix(in srgb, var(--color-night) var(--shade, 50%), transparent) 40%, transparent var(--clear, 58%)); }
+    /* The left of the photo melts into its background. The box itself spans the page and only the photo inside it is narrower (--w): a faded box with an edge on screen shows a hairline there. */
+    .shot { --w: var(--wide, min(64vw, 62rem)); --top: 0rem; --melt: 0rem; position: absolute; z-index: -1; inset: 0 var(--right, 0px) 0 0; padding: var(--top) 0 0 calc(100% - var(--right, 0px) - var(--w));
+      mask-image: linear-gradient(90deg, transparent calc(100% - var(--w)), rgb(0 0 0 / 0.6) calc(100% - var(--w) * 0.89), #000 calc(100% - var(--w) * 0.77)), linear-gradient(transparent var(--top), #000 calc(var(--top) + var(--melt))); mask-composite: intersect; }
+    .shot img, .short .shot img { height: 100%; aspect-ratio: auto; object-position: var(--at-wide, 60% 45%); }
+    /* A shorter opening: a smaller photo that starts below the menu. */
+    .open.short { min-height: 33rem; }
+    /* The shade at the foot is shallow here, so it stays below her face. */
+    .open.short::after { background-size: 100% 7rem, 100% 7rem, auto; }
+    .short .shot { --w: min(52vw, 48rem); --top: 4.25rem; --melt: 4rem; }
+    .strip { position: absolute; inset: 5.75rem 0.75rem auto; margin: 0; }
+    /* While the bar shows, the photo starts lower, so the bar stays clear of her hair. */
+    .open:has(.strip:not([hidden])) .shot { --top: 5rem; --melt: 5rem; }
+    .open:has(.strip:not([hidden])) .shot img { object-position: var(--at-bar, 60% 20%); }
+    .open:has(.strip:not([hidden])) .say { padding-top: 10rem; }
+    .say { width: 100%; max-width: 72rem; margin: 0 auto; padding: 7rem 1.25rem 3rem; }
+    .say > * { max-width: 33rem; }
+  }
+  /* The clients' logos stand along the foot, on a deeper shade, as on the home page. */
+  @media (min-width: 64rem) {
+    .open.logos { grid-template-rows: 1fr auto; }
+    .open.logos .say { padding-bottom: 1rem; }
+    .open.logos:has(.strip:not([hidden])) .say { padding-top: 9.6rem; }
+  }
+  .pitch { margin-top: 1rem; font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; }
+  /* The title, intro and small print have the home page's sizes at every width. */
+  h1 { margin-top: 0.5rem; font-size: min(1.9rem, 6.3vw); font-weight: 500; line-height: 1.16; letter-spacing: -0.03em; }
+  @media (min-width: 48rem) { h1 { font-size: 2.75rem; } .pitch { font-size: 1.2rem; } }
+  @media (min-width: 64rem) and (max-width: 79.99rem) { h1 { font-size: 2.45rem; } }
+  h1 span { display: block; margin-top: 0.6rem; font-size: max(0.56em, 1.125rem); font-weight: 400; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
+  .pitch strong { color: #fff; }
+  .small { margin-top: 0.8rem; font-size: 0.875rem; line-height: 1.5; color: rgb(255 255 255 / 0.8); }
+  .soft { font-style: italic; }
+  .soft a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* 2. Benefits */
+  .gains { display: grid; gap: 2.25rem; }
+  .gains li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.25rem; }
+  .gains svg { width: 100%; }
+  .gains text { font-size: 38px; fill: var(--color-deep); }
+  .gains h3 { font-size: var(--t-24); font-weight: 400; line-height: 1.3; color: var(--color-heading); }
+  .gains p { margin-top: 0.4rem; line-height: 1.6; }
+  .bead { fill: var(--brown); transition: fill 0.4s calc(var(--n) * 0.15s); }
+  .unseen .bead { fill: #d5e7e0; }
+
+  /* 4. The story */
+  .tale, .offer, .about { display: grid; gap: 2.25rem; }
+  .below { display: grid; gap: 0.9rem; font-size: var(--t-24); line-height: 1.45; }
+  .below p, .dream li { color: color-mix(in srgb, var(--color-ink) calc(var(--lit, 1) * 100%), #5f7772); }
+
+  /* 5. The research */
+  .facts { display: grid; gap: 2rem 4rem; margin-top: 2rem; }
+  .facts li > p { line-height: 1.55; color: var(--color-ink); }
+  .facts li > .figure { font-size: clamp(2.6rem, 4.5vw, 3.5rem); font-weight: 300; line-height: 1.1; color: var(--brown); }
+  .bar { display: block; height: 4px; margin: 0.5rem 0 0.8rem; border-radius: 4px; background: #d5e7e0; }
+  .bar span { display: block; height: 100%; border-radius: inherit; background: var(--brown); transform-origin: 0 0; transition: scale 1.1s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  .unseen .bar span { scale: 0 1; }
+  .facts li > .source { margin-top: 0.3rem; color: #5c6a6a; }
+  .verdict { max-width: 48rem; margin: 3rem auto 0; font-size: var(--t-36); line-height: 1.35; text-align: center; text-wrap: balance; color: var(--color-heading); }
+
+  /* 6. From tangled to straight */
+  .shift { margin-top: 1.5rem; }
+  .shift li { display: grid; gap: 0.5rem; padding: 1.5rem 0; border-bottom: 1px solid rgb(16 93 85 / 0.16); }
+  .shift li:last-child { border: 0; }
+  .shift p { line-height: 1.5; text-wrap: pretty; }
+  .shift svg { width: 9.5rem; }
+  .shift path { stroke-dasharray: 1; transition: stroke-dashoffset 1.6s cubic-bezier(0.4, 0, 0.3, 1); }
+  .shift .unseen path { stroke-dashoffset: 1; }
+  /* InnerEdge: the arrow travels its thread again and again, out of the tangle to the straight end, and draws the line as it goes. */
+  .shift .track { stroke-dasharray: none; }
+  .shift polyline { offset-distance: 100%; offset-rotate: 0deg; }
+  .shift .unseen polyline { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .shift li:not(.unseen) .run { animation: untangle 5.5s var(--wait) infinite backwards; }
+    .shift li:not(.unseen) polyline { animation: travel 5.5s var(--wait) infinite backwards; }
+  }
+  .cue { display: block; margin-bottom: 0.15rem; font-size: 0.95rem; }
+  .shift p { font-size: 1.0625rem; }
+  .was { color: #5c6a6a; }
+  .now { color: var(--color-heading); }
+  .now .cue { color: var(--brown); }
+
+  /* 7 and 15. Beside a photo */
+  .offer img, .about img { width: 100%; aspect-ratio: 4 / 5; border-radius: 0.5rem; object-fit: cover; object-position: 50% 0; }
+
+  /* 8. The game plan */
+  .proof { display: grid; gap: 2.5rem; margin-top: 2rem; }
+  .proof p { margin-top: 1.1rem; line-height: 1.6; }
+  .lift { display: grid; align-content: center; gap: 0.6rem; height: 6rem; }
+  .lift span { display: flex; align-items: center; justify-content: flex-end; width: var(--w); height: 2.6rem; padding-right: 0.8rem; border-radius: 0 0.4rem 0.4rem 0; background: #cfe3db; color: var(--color-heading); transition: width 1.2s cubic-bezier(0.3, 0.8, 0.2, 1); }
+  .lift span:last-child { background: var(--brown); color: #fff; }
+  .unseen .lift span { width: 4.5rem; }
+  .dials { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; height: 6rem; }
+  .dials svg { flex: 0 1 6rem; min-width: 0; }
+  .dials .ink { stroke-dasharray: var(--n) 100; }
+  .unseen .dials .ink { stroke-dashoffset: var(--n); }
+  .dials text { font-size: 24px; fill: var(--color-heading); }
+  .dials b { font-size: clamp(2.6rem, 5vw, 3.75rem); font-weight: 300; line-height: 1; color: var(--brown); }
+  .arc-intro { max-width: 50rem; margin: 3.5rem auto 0; font-size: var(--t-24); line-height: 1.5; text-align: center; text-wrap: balance; color: var(--color-heading); }
+  /* The four stages on rising steps. A step is a front face, with its top and its side drawn in a lighter and a darker tone. On phones the steps are stacked, each reaching further out. */
+  .climb { --deep: 1rem; --back: 0.8rem; margin-top: 2.5rem; font-size: var(--t-18); }
+  .climb li { position: relative; z-index: calc(4 - var(--i)); display: grid; grid-template-columns: 1fr calc(100% - 7rem); min-height: 9.5rem; transition: opacity 0.7s, translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .climb li > div { grid-area: 1 / 2; padding: 0.75rem 0 1.25rem; }
+  .climb .unseen { opacity: 0; translate: 0 2rem; }
+  .climb h3 { margin-top: 0.2rem; font-size: 1.95rem; font-style: italic; font-weight: 400; line-height: 1.15; white-space: nowrap; color: var(--color-heading); }
+  .climb h3 + p { margin-top: 0.5rem; line-height: 1.5; text-wrap: balance; }
+  .climb li:nth-child(1) { --tone: #dc8350; }
+  .climb li:nth-child(2) { --tone: #d57438; }
+  .climb li:nth-child(3) { --tone: #ce6424; }
+  .climb li:nth-child(4) { --tone: var(--color-ember-dark); }
+  .step { grid-area: 1 / 1; position: relative; display: grid; place-items: center; width: calc(3rem + var(--i) * 0.75rem); font-size: 2.25rem; font-weight: 300; line-height: 1; color: #fff; background: var(--tone); }
+  .step::before { content: ""; position: absolute; left: 0; bottom: calc(100% - 0.5px); width: calc(100% + var(--deep)); height: var(--back); background: color-mix(in srgb, var(--tone) 55%, #fff); clip-path: polygon(var(--deep) 0, 100% 0, calc(100% - var(--deep)) 100%, 0 100%); }
+  .step::after { content: ""; position: absolute; left: calc(100% - 0.5px); top: calc(var(--back) * -1); width: var(--deep); height: calc(100% + var(--back)); background: color-mix(in srgb, var(--tone) 82%, #3a1503); clip-path: polygon(0 var(--back), 100% 0, 100% calc(100% - var(--back)), 0 100%); }
+  .c { position: relative; display: inline-block; width: 0.8em; color: transparent; }
+  .c svg { position: absolute; left: -0.06em; top: 50%; width: 0.94em; height: 0.94em; translate: 0 -49%; fill: var(--brown); transition: --turn 1.1s cubic-bezier(0.45, 0, 0.2, 1); mask: conic-gradient(from 48deg, transparent calc(360deg - var(--turn)), #000 0); }
+  .unseen .c svg { --turn: 0deg; }
+
+  /* 9. The timeline */
+  .timeline { position: relative; margin-top: 2.75rem; }
+  .timeline > svg { position: absolute; top: 0; left: 0; width: 2.75rem; height: 100%; }
+  .timeline path { vector-effect: non-scaling-stroke; }
+  .timeline .track { stroke: #c6dcd3; }
+  .timeline .done { stroke: var(--color-ember-dark); clip-path: inset(0 0 calc(100% - var(--done, 100%)) 0); }
+  .timeline ol { display: grid; gap: 2rem; }
+  .timeline li { position: relative; padding-left: 4rem; }
+  .timeline li > div { transition: opacity 0.5s; }
+  .node { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 2px solid var(--color-ember-dark); border-radius: 50%; font-weight: 500; color: #fff; background: var(--color-ember-dark); box-shadow: 0 0 0 0.4rem var(--color-mint); transition: 0.4s; transition-property: color, background, border-color; }
+  .ahead .node { border-color: #c6dcd3; color: #2b7365; background: #fff; }
+  .timeline h3 { margin-top: 0.1rem; font-size: var(--t-24); font-weight: 500; line-height: 1.3; text-wrap: balance; color: var(--color-heading); }
+  .timeline h3 + p { margin-top: 0.6rem; font-size: var(--t-18); line-height: 1.55; text-wrap: pretty; }
+
+  /* 10. Bonuses */
+  .extras { display: grid; margin-top: 1rem; }
+  .extras li { padding: 1.5rem 0; border-top: 1px solid rgb(16 93 85 / 0.18); }
+  .extras li:first-child { border: 0; }
+  .tag { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; color: #2b7365; }
+  .tag span:last-child { padding: 0.15rem 0.8rem; border-radius: 99rem; font-weight: 600; font-size: 0.95rem; color: var(--brown); background: #f9ebe2; }
+  .extras h3 { margin-top: 0.5rem; font-size: var(--t-24); font-weight: 400; line-height: 1.35; text-wrap: balance; color: var(--color-heading); }
+  .extras li > p:last-child { margin-top: 0.4rem; line-height: 1.6; }
+
+  /* 11. A whole sentence as the heading */
+
+  /* 12. Who it suits */
+  .suits { display: grid; gap: 1.25rem; margin-top: 2rem; }
+  .suits > div { padding: 1.75rem 1.5rem; border-radius: 0.375rem; }
+  .yes { background: var(--color-sage); }
+  .no { background: #eef0ef; }
+  .suits h3 { font-size: var(--t-24); font-weight: 400; color: var(--color-heading); }
+  .suits ul { display: grid; gap: 0.8rem; margin-top: 1rem; line-height: 1.55; color: var(--color-ink); }
+  .suits li { position: relative; padding-left: 1.9rem; }
+  .suits li::before { position: absolute; left: 0; font-weight: 700; }
+  .yes li::before { content: "✓" / ""; color: var(--color-ember-dark); }
+  .no li::before { content: "✕" / ""; color: #6b7875; }
+
+  /* 13. One sheet */
+  .sheet { display: grid; margin-top: 2rem; border-radius: 0.5rem; background: #fff; box-shadow: var(--shadow-soft); }
+  .sheet > div { padding: 1.75rem 1.25rem; }
+  .sheet h3 { font-size: var(--t-24); font-weight: 400; line-height: 1.35; color: var(--color-heading); }
+  .sheet ol { margin-top: 0.75rem; }
+  .sheet li { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 0 0.5rem; align-items: baseline; padding: 0.85rem 0; border-top: 1px solid rgb(16 93 85 / 0.14); line-height: 1.45; color: var(--color-ink); }
+  .sheet li:first-child { border: 0; }
+  .no-of { font-size: 1.25rem; font-weight: 300; color: var(--brown); }
+  .worth { font-size: 0.95rem; font-style: italic; color: #5c6a6a; }
+  .fee { border-top: 2px dashed #cfe0d9; }
+  .fee p { margin-top: 0.75rem; line-height: 1.6; }
+  .fee h4 { margin-top: 1.4rem; font-weight: 600; color: var(--color-deep); }
+
+  /* 14. The difference */
+  .split { text-wrap: pretty; display: grid; gap: 1.25rem; max-width: 60rem; margin: 2rem auto 0; line-height: 1.6; }
+  .split svg { display: none; }
+  .whole { display: grid; gap: 1.5rem; align-items: center; margin-top: 2.5rem; }
+  .whole svg { width: min(100%, 24rem); margin: 0 auto; }
+  .whole text { font-size: 16px; fill: var(--color-heading); }
+  .whole .core { font-size: 19px; font-weight: 600; }
+  .whole ol { display: grid; gap: 1.2rem; margin-top: 1.25rem; counter-reset: pillar; }
+  .whole li { position: relative; padding-left: 2.4rem; counter-increment: pillar; }
+  .whole li::before { content: counter(pillar); position: absolute; left: 0; top: -0.15rem; font-size: 1.7rem; font-weight: 300; color: var(--brown); }
+  .whole h4 { font-size: var(--t-18); font-weight: 600; color: var(--color-deep); }
+  .whole li p { margin-top: 0.2rem; line-height: 1.6; }
+
+  /* 16. Imagine */
+  .dream { display: grid; gap: 1.25rem; }
+  .dream ul { display: grid; gap: 1.5rem; }
+  .dream li { font-size: var(--t-24); line-height: 1.5; text-wrap: pretty; }
+
+  /* 18. Two roads */
+  .roads { max-width: 60rem; margin: 1.5rem auto 0; }
+  .roads svg { display: none; }
+  .roads path { stroke-dasharray: 1; transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.3, 1); }
+  .roads.unseen path { stroke-dashoffset: 1; }
+  .roads ol { display: grid; gap: 1.25rem; counter-reset: road; }
+  .roads li { padding: 1.5rem 1.4rem; border-radius: 0.375rem; line-height: 1.6; background: #eef0ef; counter-increment: road; }
+  .roads li::before { content: counter(road); display: block; font-size: 1.9rem; font-weight: 300; line-height: 1.2; color: #5c6a6a; }
+  .roads li:last-child { background: #f9ebe2; color: var(--color-ink); }
+  .roads li:last-child::before { color: var(--brown); }
+
+  @media (min-width: 40rem) {
+    .roads svg { display: block; width: 100%; }
+    .roads ol { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .roads li { text-align: center; }
+  }
+  @media (min-width: 48rem) {
+    .tale { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
+    .offer, .about { grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+    .facts, .proof { grid-template-columns: 1fr 1fr; }
+    .proof { gap: clamp(2.5rem, 7vw, 6rem); }
+    .shift li { grid-template-columns: 1fr clamp(9rem, 17vw, 13rem) 1fr; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: 1.1rem 0; }
+    .shift svg { width: 100%; }
+    .shift li:not(:first-child) .cue { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .shift li:first-child { align-items: start; }
+    .shift li:first-child svg { align-self: end; }
+    .shift li:first-child .cue { margin-bottom: 1.1rem; font-size: var(--t-24); }
+    .extras { grid-template-columns: 1fr 1fr; column-gap: clamp(2.5rem, 7vw, 6rem); }
+    .extras li:nth-child(2) { border: 0; }
+    .suits { grid-template-columns: 7fr 5fr; }
+    .suits > div { padding: 2.25rem; }
+    .split { grid-template-columns: 1fr 1.25rem 1fr; gap: 2rem; align-items: center; font-size: var(--t-18); }
+    .split p:first-child { text-align: right; }
+    .split svg { display: block; width: 100%; height: 100%; min-height: 9rem; }
+    .whole { grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); }
+  }
+  @media (min-width: 64rem) {
+    .gains { grid-template-columns: repeat(3, 1fr); gap: 3.5rem; }
+    .gains li { grid-template-columns: 1fr; align-content: start; }
+    .gains svg { width: 5.5rem; }
+    .sheet { grid-template-columns: 7fr 6fr; }
+    .sheet > div { padding: 2.75rem; }
+    .fee { border-top: 0; border-left: 2px dashed #cfe0d9; }
+    .dream { grid-template-columns: 4fr 8fr; gap: 3rem; }
+    /* The four stages hang from a curve that climbs and levels out. */
+    .climb { --deep: 2.25rem; --back: 1.5rem; display: grid; grid-template-columns: repeat(4, 1fr); padding-right: var(--deep); }
+    .climb li { z-index: auto; display: flex; flex-direction: column; justify-content: end; }
+    .climb li > div { padding: 0 0.5rem calc(var(--back) + 1.1rem) 1.75rem; }
+    .climb h3 { font-size: 2.1rem; }
+    .step { width: 100%; height: calc(4.5rem + var(--i) * 3.5rem); padding-top: 1rem; place-items: start center; font-size: 3rem; }
+    .timeline { margin-top: 3.5rem; }
+    .timeline ol { gap: 2.25rem; }
+    .timeline li { padding-left: 5.5rem; }
+    .timeline li > div { display: grid; grid-template-columns: 5fr 8fr; column-gap: 3rem; }
+    .timeline h3 { grid-area: 2 / 1; }
+    .timeline h3 + p { grid-area: 1 / 2 / span 3; margin-top: 0.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+}
+
+@keyframes untangle {
+  0% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0.15, 0.7, 0.9); }
+  82%, 88% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes travel {
+  0% { offset-distance: 0%; opacity: 1; animation-timing-function: cubic-bezier(0.4, 0.15, 0.7, 0.9); }
+  82%, 88% { offset-distance: 100%; opacity: 1; }
+  96%, 100% { offset-distance: 100%; opacity: 0; }
+}

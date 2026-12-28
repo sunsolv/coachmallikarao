@@ -1,0 +1,62 @@
+---
+import BlogStep from "@/components/BlogStep.astro";
+import { pageCount, pageHref, perPage } from "@/data/blogPaging";
+import { formatDate, posts } from "@/data/posts";
+
+const item = "grid h-8 min-w-8 place-items-center rounded-full border border-deep/20 bg-white text-sm font-semibold text-heading sm:h-10 sm:min-w-10";
+const link = `${item} transition hover:border-deep hover:bg-deep hover:text-white`;
+
+
+type Post = (typeof posts)[number];
+const meta = (p: Post) => `${p.category === "Uncategorized" ? "" : `${p.category} · `}${formatDate(p.date)}`;
+const tones = ["bg-white", "bg-peach", "bg-sage", "bg-white", "bg-sage", "bg-white", "bg-white", "bg-peach"];
+
+type Props = { page: number };
+const { page } = Astro.props;
+const start = (page - 1) * perPage;
+const [lead, ...rest] = posts.slice(start, start + perPage);
+---
+<section class="bg-mint px-4 py-10 md:px-5 md:py-14">
+  {/* Bento grid: one 2×2 story and eight tiles fill three rows of four. */}
+  <ul class="mx-auto grid max-w-[72rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <li class="sm:col-span-2 lg:row-span-2">
+      <a href={`/experiences/${lead.slug}/`} class="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-ink text-white shadow-lift">
+        <span class="block overflow-hidden"><img src={lead.card} alt="" class="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
+        <span class="flex flex-1 flex-col justify-center p-6 md:p-8">
+          <span class="self-start rounded-full bg-white/10 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#ffb07a]">{meta(lead)}</span>
+          <h2 class="mt-3 t-h2">{lead.title}</h2>
+          <span class="mt-3 line-clamp-3 text-sm leading-relaxed text-sage/90">{lead.description}</span>
+          <span class="mt-5 text-sm font-semibold">Read article <span aria-hidden="true" class="inline-block transition group-hover:translate-x-1">→</span></span>
+        </span>
+      </a>
+    </li>
+    {rest.map((p, i) => (
+      // A short last page stretches its tiles so no gap is left beside the big story.
+      <li class={`reveal ${rest.length <= 2 ? "sm:col-span-2" : ""}`}>
+        <a href={`/experiences/${p.slug}/`} class={`group flex h-full flex-col rounded-[1.5rem] p-2.5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift ${tones[i]}`}>
+          <span class="block overflow-hidden rounded-[1.1rem]"><img src={p.card} alt="" loading="lazy" class="aspect-video w-full object-cover transition-transform duration-700 group-hover:scale-105" /></span>
+          <span class="flex flex-1 flex-col px-2 pb-1 pt-3">
+            <span class="text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ember-dark">{meta(p)}</span>
+            <h2 class="mt-1.5 t-h3 text-heading">{p.title}</h2>
+            <span aria-hidden="true" class="ml-auto mt-auto grid size-8 place-items-center rounded-full border border-deep/20 text-deep transition group-hover:-rotate-45 group-hover:bg-deep group-hover:text-white">→</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <nav aria-label="Blog pages" class="mt-9 flex flex-col items-center gap-3">
+    <ul class="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
+      <li><BlogStep to={page - 1} label="Previous page" arrow="←" /></li>
+      {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+        <li>
+          {n === page
+            ? <span aria-current="page" class={`${item} !border-deep !bg-deep !text-white`}>{n}</span>
+            : <a href={pageHref(n)} aria-label={`Page ${n}`} class={link}>{n}</a>}
+        </li>
+      ))}
+      <li><BlogStep to={page + 1} label="Next page" arrow="→" /></li>
+    </ul>
+    <p class="text-xs">Articles {start + 1}–{Math.min(start + perPage, posts.length)} of {posts.length}</p>
+  </nav>
+</section>

@@ -1,0 +1,123 @@
+---
+import PageHero from "@/components/PageHero.astro";
+import Testimonials from "@/components/Testimonials";
+import Layout from "@/layouts/Layout.astro";
+
+// Figures are copied from the live About page. They differ from the homepage and need confirming.
+const stats = [
+  ["660+", "Trusted by leaders worldwide"],
+  ["12,000+", "Professionals reached through coaching, leadership programs, and keynotes"],
+  ["Two decades", "Of experience across leadership, transitions, and executive development"],
+];
+
+const certifications = [
+  "Tony Robbins & Cloe Madanes Trained Executive Coach",
+  "Certified Happiness Coach from Berkeley Institute of Wellbeing, California",
+  "Certified Therapist from International Practitioners of Holistic Medicine",
+  "Certified Arhatic Yoga and Energywork Practitioner",
+  "On the path of ICF PCC certification",
+  "Vipassana & Tai chi practitioner since 9 yrs.",
+  "Certified NLP Practitioner",
+  "Silva Mind Control Method Practitioner",
+  "Rapid Transformational Therapy by Marissa Peers",
+  "Conscious Uncoupling",
+];
+
+const awards = [
+  "Women of Excellence — Indian Achievers Awards, India",
+  "Inspiring Woman of the Year — W for Women Foundation, Telangana",
+  "Global Goodwill Ambassador (Humanitarian) — GGA Foundation, USA",
+];
+
+const heading = "t-h2 after:mt-4 after:block after:h-0.5 after:w-[72px] after:bg-ember";
+---
+<Layout title="About Mallika Rao | Executive Coach and Mindfulness Teacher" description="Meet Mallika Rao, an executive coach and mindfulness teacher helping leaders and founders navigate career transitions with calm, clarity and presence." path="/about/">
+  <main class="pt-[4.5rem] lg:pt-0">
+    <PageHero trail={[["About", "/about/"]]} compact title="You are the Artist of your life, make it your Masterpiece." image="https://mallikarao.com/wp-content/uploads/2020/05/about-mallika-header-inner.jpg">
+      <p>You may be doing well on the surface – working hard, carrying responsibility, showing up consistently. Yet something feels unsettled.</p>
+      <p>Not because you lack ability or ambition, but because the context around you has changed – your role, priorities, relationships, or direction, and your old ways of operating no longer fit.</p>
+      <p>I work with professionals and founders navigating career and life transitions who need clarity, perspective, and grounded decision-making during periods of change.</p>
+      <p>My work is not about fixing you. It’s about helping you see clearly, think strategically, and move forward with confidence when the next step feels unclear.</p>
+      <p>If you’re at a point where reflection matters more than motivation, you are in the right place!</p>
+      <p><a href="#contact" class="btn uppercase">Let’s begin</a></p>
+    </PageHero>
+
+    <section class="bg-white px-5 py-10 md:py-14">
+      <div class="mx-auto max-w-[68rem]">
+        <h2 class={`${heading} text-heading`}>About Mallika</h2>
+        <div class="mt-7 grid gap-x-12 text-base leading-relaxed md:grid-cols-2 [&_p]:mb-3">
+          <div>
+            <p>There’s a moment many leaders reach that rarely gets spoken about.</p>
+            <p>On paper, everything looks right.<br />The role is solid. The experience is there. The responsibilities are bigger.</p>
+            <p>And yet, something feels off.</p>
+            <p>The pressure is different now.<br />Decisions carry more weight.<br />Conversations feel loaded.<br />Visibility is higher, and mistakes feel costlier.</p>
+            <p>I know this moment well.</p>
+            <p>I’ve spent over two decades working closely with leaders inside organisations, across cultures, and through moments where careers quietly pivot, accelerate, or unravel.</p>
+            <p>What I’ve seen again and again is this:<br /><strong class="text-heading">Most leadership struggles aren’t about capability. They’re about transition.</strong></p>
+            <p>A promotion.<br />A new organisation.<br />A shift in expectations.<br />Or a personal change that starts bleeding into professional performance.</p>
+          </div>
+          <div>
+            <p>When these moments aren’t handled with precision, leaders begin to doubt themselves, overcompensate, or go quiet, not because they lack competence, but because the inner ground has shifted.</p>
+            <p><strong class="text-heading">My work is about stabilising that ground.</strong></p>
+            <p>Over the years, I’ve worked with hundreds of senior professionals, through private coaching, leadership programs, and keynote engagements, helping them navigate pressure without losing clarity, presence, or credibility.</p>
+            <p>I don’t teach motivation.<br />I don’t offer surface-level tools.</p>
+            <p>I help leaders slow the noise enough to:</p>
+            <ul class="-mt-1 mb-3 list-disc space-y-1 pl-6 marker:text-ember"><li>think clearly</li><li>speak with intent</li><li>and show up steady when it matters most</li></ul>
+            <p>This is not therapy.<br />And it’s not performance coaching either.</p>
+            <p>It’s leadership work for moments where the margin for error is small, and the cost of getting it wrong is high.</p>
+            <p>If you’re in one of those moments, you’ll know.<br />And if you do, this work will make sense to you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-ink px-5 py-8 text-white">
+      <dl class="mx-auto grid max-w-[68rem] gap-8 text-center md:grid-cols-3">
+        {stats.map(([n, label]) => (
+          <div class="flex flex-col">
+            <dt class="order-2 mt-2 text-sm text-sage/85">{label}</dt>
+            <dd class="text-3xl font-medium text-[#ffb07a]">{n}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="bg-mint px-5 py-10 md:py-14">
+      <div class="mx-auto grid max-w-[68rem] gap-8 md:grid-cols-2 md:gap-12">
+        <div>
+          <h2 class={`${heading} text-heading`}>Certification / Training</h2>
+          <ul class="mt-6 list-disc space-y-1.5 pl-5 text-base leading-relaxed marker:text-ember">{certifications.map((c) => <li>{c}</li>)}</ul>
+        </div>
+        <div class="space-y-3 text-base leading-relaxed">
+          <h2 class={`${heading} text-heading`}>Experience</h2>
+          <p>Over the past 20 years, my work has taken me across boardrooms, classrooms, conference halls, and one-to-one conversations with leaders navigating pivotal moments in their careers and lives.</p>
+          <p>I’ve worked with professionals across industries and geographies — people carrying responsibility, visibility, and expectations that don’t always leave room to pause, recalibrate, or ask for clarity.</p>
+          <p>Through coaching, leadership workshops, and keynote engagements, I’ve supported thousands of professionals in moments where pressure was high and outcomes mattered — helping them regain steadiness, communicate with intent, and lead without losing themselves in the process.</p>
+          <p>My private work has included senior executives, entrepreneurs, and founders who value depth, discretion, and practical clarity over performance theatre or motivational noise.</p>
+          <p>What I’m most often brought in for is not transformation for its own sake, but stabilisation during change — when roles shift, expectations rise, or the internal and external demands no longer align.</p>
+          <p>I’m known for bringing a grounded presence to complex situations — helping leaders think clearly, speak precisely, and move forward with confidence when it counts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white px-5 py-10 md:py-14">
+      <div class="mx-auto max-w-[52rem] space-y-3 text-base leading-relaxed">
+        <h2 class={`${heading} text-heading`}>Reputation</h2>
+        <p>Alongside her leadership work, Mallika has been involved in long-term community and social impact initiatives.</p>
+        <p>She is the Founding Director of Project Annapurna, an NGO focused on addressing hunger and food insecurity across orphanages, old-age homes, and underserved communities.</p>
+        <p>She also serves as Director of the Udayaa Impact Foundation, supporting student-led initiatives aimed at community development and social responsibility.</p>
+        <p>Her work has been recognised across professional and social impact platforms, including:</p>
+        <ul class="list-disc space-y-1 pl-5 marker:text-ember">{awards.map((a) => <li>{a}</li>)}</ul>
+        <p>Mallika has also been recognised by LinkedIn as a Top Voice in Life &amp; Leadership, reflecting her contribution to conversations around leadership, transitions, and personal responsibility in professional life.</p>
+        <p>In addition to corporate leaders and founders, she works selectively with artists and solopreneurs, where clarity, discretion, and impact matter.</p>
+      </div>
+    </section>
+
+    <section class="bg-sage px-5 py-10 md:py-14">
+      <div class="mx-auto max-w-[68rem]">
+        <h2 class="text-center t-h2 text-heading">Success Stories</h2>
+        <Testimonials client:visible={{ rootMargin: "600px" }} />
+      </div>
+    </section>
+  </main>
+</Layout>

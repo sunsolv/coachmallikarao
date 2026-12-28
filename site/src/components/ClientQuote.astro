@@ -1,0 +1,74 @@
+---
+import { testimonials } from "@/data/site";
+import { marked, quotesFor, type ContentPage } from "@/data/content";
+import stories from "@/data/stories.json";
+
+/** One client testimonial: centred on ivory, with the client's photo beside the name. Wrap the words to highlight in <span class="marked">. */
+interface Props {
+  /** The page and the place on it, counted from 0: what is published there in Sanity replaces the client given here. */
+  page?: ContentPage;
+  place?: number;
+  heading?: string;
+  /** The client as listed in the testimonials data, for the photo. Without a photo the initials are shown. */
+  client: string;
+  /** The name to show, if it differs from the listed one. */
+  name?: string;
+  role: string;
+  /** A photo of our own, when the testimonials data has none. */
+  image?: string;
+  /** Words only: neither a photo nor initials. */
+  plain?: boolean;
+  /** Longer quotes are set slightly smaller. */
+  long?: boolean;
+  /** A whole story of several sentences: smaller still. */
+  story?: boolean;
+  /** A second client beside the first; the words are HTML. */
+  beside?: { client: string; name?: string; role: string; words: string };
+}
+const { page, place = 0, heading, client, name = client, role, image, plain, long, story, beside } = Astro.props;
+const photoOf = (who: string) => testimonials.find((t) => t.name === who)?.portrait || stories.items.find((s) => s.name === who && s.image)?.image;
+type Person = { name: string; role: string; photo?: string; words: string };
+const own: Person[] = [{ name, role, photo: plain ? undefined : image || photoOf(client), words: "" }];
+if (beside) own.push({ name: beside.name ?? beside.client, role: beside.role, photo: photoOf(beside.client), words: beside.words });
+const edited = page && (await quotesFor(page));
+const people: Person[] = edited ? edited.slice(place, place + own.length).map((q) => ({ ...q, words: marked(q) })) : own;
+const two = people.length > 1;
+// Published words are sized by their length, in the same steps the pages use.
+const size = (p: Person) => (edited ? { long: !two && p.words.length <= 190, story: two || p.words.length > 190 } : { long, story });
+---
+
+{people.length > 0 && <section class="voice bg-ivory px-5 py-14 text-center md:py-20">
+  <div class={two ? "mx-auto max-w-[70rem]" : "mx-auto max-w-[52rem]"}>
+    {heading && <h2>{heading}</h2>}
+    <div class:list={{ pair: two }}>
+      {people.map((p) => (
+        <figure>
+          <blockquote class:list={["text-balance italic leading-[1.3] text-heading", { "mt-6": heading && !two, ...size(p) }]}>{p.words ? <Fragment set:html={p.words} /> : <slot />}</blockquote>
+          <figcaption class:list={["mt-8", (p.photo || !plain) && "flex items-center justify-center gap-4 text-left"]}>
+            {(p.photo || !plain) && (p.photo
+              ? <img src={p.photo} alt="" width={64} height={64} loading="lazy" class="size-16 flex-none rounded-full object-cover" />
+              : <span aria-hidden="true" class="grid size-16 flex-none place-items-center rounded-full bg-sage text-xl text-deep">{p.name.split(" ").map((w) => w[0]).join("")}</span>)}
+            <span><span class="block font-semibold text-heading">{p.name}</span>{p.role}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>}
+
+<style>
+  /* Set like the page's other section headlines: plain and light. */
+  h2 { font-size: var(--t-42); line-height: 1.3; color: var(--color-heading); font-weight: 400; text-wrap: balance; }
+  blockquote { font-size: var(--t-36); }
+  blockquote.long { font-size: var(--t-30); line-height: 1.4; }
+  blockquote.story { font-size: clamp(1.2rem, 1.9vw, 1.5rem); line-height: 1.55; text-wrap: pretty; }
+  /* Two clients side by side with a thin line between them; on phones one stands under the other. */
+  .pair { display: grid; gap: 2.5rem; margin-top: 2.25rem; }
+  .pair figure + figure { padding-top: 2.5rem; border-top: 1px solid rgb(16 93 85 / 0.2); }
+  @media (min-width: 48rem) {
+    .pair { grid-template-columns: 2fr 3fr; gap: clamp(2rem, 4vw, 3.5rem); align-items: center; }
+    .pair figure + figure { padding: 0.5rem 0 0.5rem clamp(2rem, 4vw, 3.5rem); border-top: 0; border-left: 1px solid rgb(16 93 85 / 0.2); }
+  }
+  @media (max-width: 40rem) { blockquote.long { text-wrap: pretty; } } /* balancing stops working on this many lines */
+  .voice :global(.marked) { font-weight: 700; background: linear-gradient(transparent 68%, #cfe8de 68%, #cfe8de 94%, transparent 94%); }
+</style>

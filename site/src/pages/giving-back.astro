@@ -1,0 +1,52 @@
+---
+import CauseFeature from "@/components/CauseFeature.astro";
+import PageHero from "@/components/PageHero.astro";
+import Layout from "@/layouts/Layout.astro";
+
+const u = "https://mallikarao.com/wp-content/uploads/";
+
+const causes: { name: string; tagline?: string; text: string[]; images: [string, string][]; href?: string }[] = [
+  {
+    name: "Udayaa Impact Foundation",
+    text: [
+      "Udayaa Impact Foundation is a Hyderabad-based Section 8 nonprofit that empowers young changemakers across India to create meaningful, sustainable impact in their communities.",
+      "Through its dedicated crowdfunding platform, Udayaa helps students turn their social impact ideas into action by providing fundraising support, mentorship and guidance in building strategic campaigns. Its initiatives span areas such as education, healthcare, nutrition, rural development, environmental sustainability and social welfare.",
+      "At its heart, Udayaa is about empowering young people to become changemakers by giving them the resources, support and platform to turn compassion into action.",
+    ],
+    images: [
+      ["2026/12/codex-clipboard-6efa14e7-2ca6-4961-b59f-f58b95b3c8-78a27f2c.png", "Community members holding blankets at the 2024 winter wear drive"],
+      ["2026/12/codex-clipboard-85c6bcd2-6c73-4cca-87e7-0736cd1df3-a4324c4f.png", "Volunteers distributing food on a street"],
+      ["2026/12/codex-clipboard-67aec474-9d24-4841-ac62-4ff66b8477-b0f829a7.png", "Two people holding boxes of infant formula"],
+    ],
+    href: "https://www.udayaa.org/",
+  },
+  {
+    name: "Project Annapurna",
+    tagline: "A peaceful world cannot be built on an empty stomach",
+    text: [
+      "While we all are blessed with abundance, there are people who are not sure if they would get their next meal. While our children are sometimes spoilt with choice, there are children out there who sleep hungry. Worst still, there are dying of hunger.",
+      "We cook food for our families with so much love and affection everyday. They are blessed, so are we! At Project Annapurna, we urge you to share your blessings and spend sometime every week to cook or put a nutritious meal together for those who do not have that privilege. Even if it means feeding just one person. Let us step forward to feed those who do not have that privilege – not the leftovers, not as an after-thought, but with conscious effort as Intentional service.",
+      "At Project Annapurna we have our volunteers who make wholesome meals and serve at Orphanages, Old-age homes, Slums etc.. So far we have fed over 70000 meals and earned more smiles than we could count.",
+    ],
+    images: [["2020/05/PA1.jpg", "Project Annapurna meal service"], ["2020/05/PA2.jpg", "Project Annapurna volunteers"], ["2020/05/PA3.jpg", "Meals being shared by Project Annapurna"]],
+  },
+  {
+    name: "TEA Cares Foundation",
+    text: ["The TEA Cares initiative began in 2007 with the purpose of informing TEA members about a range of non-profit organisations that offer opportunities for charitable giving and volunteer services. In 2010 the TEA Cares Foundation was established. TEA Cares has vetted each organisation it supports to determine the authenticity and suitability for our volunteers to contribute their time."],
+    images: [["2020/05/tc1.jpg", "TEA Cares Foundation activity"], ["2020/05/tc2.jpg", "TEA Cares volunteers"], ["2020/05/tc3.jpg", "TEA Cares community visit"]],
+  },
+  {
+    name: "Food Bank Hyderabad",
+    text: ["Since the basic idea is to serve home cooked meals every week, some simple dish is made at homes. It could be a multi vegetable sambar rice, vegetable rice, variety rice, biscuits (for the children) poha, fruits, idlis and dosais. This is packed in an easy to give containers (aluminum foil, plastic containers, plantain leaves). The food is assembled in the locality and distributed to the homeless. The core team drives in and around the streets to makes sure it reaches only the needy and the homeless and at Government hospitals."],
+    images: [["2020/05/foodbank2.jpg", "Food Bank Hyderabad distribution"], ["2020/05/foodbank3.jpg", "Home-cooked meals packed for Food Bank Hyderabad"], ["2020/05/foodbank3-1.jpg", "Food Bank Hyderabad volunteers"]],
+  },
+];
+---
+<Layout title="Giving Back | Mallika Rao" description="Mallika Rao’s community work: Udayaa Impact Foundation, Project Annapurna, TEA Cares Foundation and Food Bank Hyderabad." path="/giving-back/">
+  <main class="pt-[4.5rem] lg:pt-0">
+    <PageHero trail={[["Giving Back", "/giving-back/"]]} title="Giving Back" image={`${u}2020/05/heart-wings.jpg`}>
+      <p>#openingamillionhearts</p>
+    </PageHero>
+    {causes.map((c, i) => <CauseFeature c={c} flip={i % 2 === 1} />)}
+  </main>
+</Layout>

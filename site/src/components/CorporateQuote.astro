@@ -1,0 +1,20 @@
+---
+// Exact sentences from published testimonials.
+import { testimonials } from "@/data/site";
+
+type Props = { name: string; text: string; tone: string };
+const { name, text, tone } = Astro.props;
+const pad = "px-6 py-16 md:py-24";
+const t = testimonials.find((x) => x.name === name)!;
+---
+<section class={`${pad} ${tone}`}>
+  <figure class="reveal mx-auto max-w-[52rem] text-center">
+    <span aria-hidden="true" class="mx-auto block h-12 w-px bg-gold" />
+    <blockquote class="mt-8 font-serif font-medium text-[1.85rem] leading-[1.4] text-heading md:text-[2.55rem]">“{text}”</blockquote>
+    <figcaption class="mt-9 flex flex-col items-center gap-3">
+      <img src={t.portrait} alt="" width={56} height={56} loading="lazy" class="size-14 rounded-full object-cover ring-1 ring-gold ring-offset-4 ring-offset-transparent" />
+      <span class="text-[0.74rem] font-semibold uppercase tracking-[0.2em] text-heading">{t.name}</span>
+      <span class="-mt-2 text-sm">{t.role}</span>
+    </figcaption>
+  </figure>
+</section>
