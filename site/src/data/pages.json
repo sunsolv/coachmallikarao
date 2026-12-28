@@ -1071,15 +1071,6 @@
   ]
  },
  {
-  "path": "contact",
-  "metaTitle": "Contact Mallika Rao",
-  "description": "Get in touch with Mallika Rao about executive coaching, keynotes and workshops.",
-  "title": "You are always one decision away from a totally different life.",
-  "image": null,
-  "lead": [],
-  "sections": []
- },
- {
   "path": "privacy-policy",
   "metaTitle": "Privacy Policy | Mallika Rao",
   "description": "How mallikarao.com collects, uses and protects your personal information.",
@@ -1125,7 +1116,7 @@
      [
       "cta",
       "Contact us",
-      "/contact/"
+      "#contact"
      ]
     ]
    }

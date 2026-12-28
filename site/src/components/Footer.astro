@@ -32,7 +32,7 @@ const year = new Date().getFullYear();
     <ContactForm client:visible={{ rootMargin: "600px" }} />
   </div>
   </slot>
-  <div class="mx-auto mt-8 flex max-w-[68rem] flex-col items-center gap-1 border-t border-heading/15 pt-2 text-xs text-heading md:flex-row md:justify-between">
+  <div class="mx-auto mt-8 flex max-w-[68rem] flex-col items-center gap-x-6 gap-y-1 border-t border-heading/15 pt-2 text-center text-xs text-heading md:flex-row md:flex-wrap md:justify-between">
     <nav aria-label="Legal">
       <ul class="flex flex-wrap justify-center gap-x-6">
         {footerLinks.map((l) => (
@@ -40,6 +40,7 @@ const year = new Date().getFullYear();
         ))}
       </ul>
     </nav>
+    <p class="md:order-last md:w-full md:pb-1 lg:order-none lg:w-auto lg:pb-0">Designed and Developed by <a href="https://www.sunsolv.in" target="_blank" rel="noopener" class="inline-block whitespace-nowrap py-1.5 font-semibold text-[#a9470b] hover:underline">SunSolv Technologies</a></p>
     <p>© <span id="year">{year}</span> Mallika Rao. All rights reserved.</p>
   </div>
 </footer>

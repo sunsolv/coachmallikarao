@@ -10,7 +10,6 @@ export const site = "https://mallikarao.com";
 // Same paths as the current site, so existing links and search rankings carry over.
 export const nav = [
   { label: "Home", href: "/" },
-  { label: "Testimonials", href: "/success-stories/" },
   { label: "About", href: "/about/" },
   { label: "Articles", href: "/blog/" },
   { label: "Giving Back", href: "/giving-back/" },

@@ -29,8 +29,12 @@ for (const [id, path] of [["home", "."], ["inneredge", "inneredge-coaching"], ["
       // The largest copy of the photo in this project.
       const stem = src?.match(/photos\/(.+)-\d+\.webp$/)?.[1];
       const photo = stem && local.filter((x) => x.startsWith(stem) && /^-\d+\.webp$/.test(x.slice(stem.length))).sort((a, b) => parseInt(b.slice(stem.length + 1)) - parseInt(a.slice(stem.length + 1)))[0];
+      // A photo without smaller copies is used as it is.
+      const own = src?.match(/\/images\/[^/?]+$/)?.[0];
+      const file = photo ? resolve("../public/photos", photo) : own && resolve(`../public${own}`);
+      if (src && !(file && existsSync(file))) throw new Error(`Photo not found: ${src}`);
       who.remove();
-      return { _key: key(), _type: "quote", name, role: text(f.querySelector("figcaption > span:last-child")), words: text(f.querySelector("blockquote")).replace(/^“|”$/g, ""), ...(mark && { mark: text(mark) }), ...(photo && { photo: image(resolve("../public/photos", photo)) }) };
+      return { _key: key(), _type: "quote", name, role: text(f.querySelector("figcaption > span:last-child")), words: text(f.querySelector("blockquote")).replace(/^“|”$/g, ""), ...(mark && { mark: text(mark) }), ...(file && { photo: image(file) }) };
     }),
   });
   docs.push({

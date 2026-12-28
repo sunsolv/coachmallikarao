@@ -71,12 +71,16 @@ const locked = () => ({
   },
 });
 
+const home = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
+
 export default defineConfig({
   site: "https://mallikarao.com",
   // Set only by the GitHub Pages workflow, which serves the site under /<repository>.
   base: process.env.BASE_PATH || "/",
   // Keeps the same URLs as the current WordPress site.
   trailingSlash: "always",
+  // Pages of the old site that are gone: testimonials (the home page carries client words) and contact (every page ends with the form).
+  redirects: { "/success-stories": `${home}/`, "/contact": `${home}/#contact` },
   // Preact runs the same React code in a tenth of the download.
   integrations: [preact({ compat: true }), stylesInside([".", "inneredge-coaching", "speak-with-impact", "calm-in-chaos"]), locked()],
   vite: {

@@ -6,14 +6,14 @@ import { nav, servicePages, services, withTm } from "@/data/site";
 const path = Astro.url.pathname.slice(base.length);
 // These pages open on a light banner, so the header stays white with dark text there.
 const corporate = path === "/corporate-preview/";
-// The home page, the service pages and the articles list only the three services, each with its own page.
+// The home page, the service pages, the articles and Giving Back list the three services, each with its own page, and Giving Back.
 const light = path === "/blog/" || corporate;
 // An application page shows the same menu, with its own service marked.
 const parent = ({ "/apply/inneredge/": servicePages[0], "/apply/speak-with-impact/": servicePages[1] } as Record<string, string>)[path];
 const article = path.startsWith("/blog/") || path.startsWith("/experiences/");
-const redesign = parent || article || path === "/" || servicePages.includes(path);
+const redesign = parent || article || path === "/" || path === "/giving-back/" || servicePages.includes(path);
 const items = redesign
-  ? services.map((s, i) => ({ label: withTm(s.title), href: servicePages[i] }))
+  ? [...services.map((s, i) => ({ label: withTm(s.title), href: servicePages[i] })), { label: "Giving Back", href: "/giving-back/" }]
   : nav;
 const current = (href: string) => (path === href ? "page" : parent === href ? "true" : undefined);
 ---
