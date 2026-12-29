@@ -27,7 +27,8 @@ const shared = sharedPhoto(article?.image);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex, nofollow" />{/* prototype only */}
+    {/* Only the live site may be listed by Google; the demo, test versions and the corporate proof stay hidden. */}
+    {(import.meta.env.PUBLIC_LIVE !== "yes" || Astro.url.pathname.includes("/corporate-preview")) && <meta name="robots" content="noindex, nofollow" />}
     {path && <link rel="canonical" href={new URL(path, Astro.site).href} />}
     {article && (
       <>

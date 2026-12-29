@@ -1,0 +1,5 @@
+# Not needed to build the website.
+/sanity/
+/google/
+/publish/
+.DS_Store

@@ -6,8 +6,8 @@
   },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    "build": "npm run build && node scripts/amplify.mjs",
+    "output_directory": ".amplify"
   },
   // Pages of the old WordPress site that have no page of their own here: visitors and Google are sent to the closest one.
   "routes": {
