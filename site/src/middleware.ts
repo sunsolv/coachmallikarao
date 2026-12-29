@@ -8,6 +8,13 @@ const photos = list as unknown as Record<string, [string, ...number[]]>;
 // Content keeps the original addresses; finished pages get the light copies, in the size each screen needs.
 const lighten = (html: string) => html.replace(/<img\b[^>]*>/g, (tag) => {
   const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+  // Sanity makes any size itself; the small round portraits need only one.
+  const [, full, high] = src?.match(/^https:\/\/cdn\.sanity\.io\/.*\?w=(\d+)(?:&amp;h=(\d+))?/) ?? [];
+  if (Number(full) > 400) {
+    const size = (w: number) => src!.replace(`w=${full}`, `w=${w}`).replace(`h=${high}`, `h=${Math.round((w * Number(high)) / Number(full))}`);
+    const sizes = /\ssizes=/.test(tag) ? "" : ` sizes="${/loading="lazy"/.test(tag) ? "auto, " : ""}100vw"`;
+    return tag.replace(/\ssrc="/, `${sizes} srcset="${[480, 800, 1200].map((w) => `${size(w)} ${w}w`).join(", ")}" src="`);
+  }
   // The list has no base path, which the preview adds to the site's own files.
   const found = src && photos[base && src.startsWith(`${base}/`) ? src.slice(base.length) : src];
   if (!found) return tag;

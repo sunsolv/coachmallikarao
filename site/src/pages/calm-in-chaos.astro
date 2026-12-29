@@ -47,7 +47,7 @@ const service = {
       <p class="kind">Neuroscience-Backed Stress &amp; Burnout Regulation</p>
       <h1>Reclaim your calm, focus and energy without giving up your ambition.</h1>
       <p class="pitch">An 8-Week Mindfulness Program for High Functioning Professionals to release overwhelm and restore high-performance and wellbeing.</p>
-      <div class="two mt-6 lg:max-xl:!grid lg:max-xl:!grid-cols-[max-content] lg:max-xl:gap-2.5"><CtaLink href={contact} topic="Coaching" class="!px-5">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!px-5">Book a Keynote or Workshop</CtaLink></div>
+      <div class="two mt-6 lg:max-xl:!grid lg:max-xl:!grid-cols-[max-content] lg:max-xl:gap-2.5"><CtaLink href={clarityCall} class="!px-5">Book a Clarity Call</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!px-5">Book a Keynote or Workshop</CtaLink></div>
       <p class="small">Personal, company, or employer-sponsored invoicing available. Strict confidentiality maintained.</p>
     </Opening>
 
@@ -114,7 +114,7 @@ const service = {
           </ul>
         </div>
       </div>
-      <div class="two centre mt-10 px-5"><CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Workshops" second class="!text-deep">Enquire for Corporate Training</CtaLink></div>
+      <div class="two centre mt-10 px-5"><CtaLink href={clarityCall}>Book a Clarity Call</CtaLink><CtaLink href={contact} topic="Workshops" second class="!text-deep">Enquire for Corporate Training</CtaLink></div>
     </section>
 
     <ClientQuote page="calm" place={1} heading="Here is what the clients are saying" client="Premanth Kundurthi - PK" name="Premanth K" role="Founder & CEO, Premark Group" story>“In just one session Mallika helped me <span class="marked">gain clarity on what was draining my energies and what my vision was.</span> Her compassionate and non-judgemental approach makes you feel safe and supported.”</ClientQuote>
@@ -213,7 +213,7 @@ const service = {
             <p><b>Who it’s for:</b> High-functioning professionals, leaders, and founders ready to release stress and overwhelm and restore focus, sleep, emotional stability, and joy.</p>
             <ul>{alone.map((x) => <li set:html={x} />)}</ul>
             <p class="cost">Investment: {price} (complete 8-week program)</p>
-            <CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink>
+            <CtaLink href={clarityCall}>Book a Clarity Call</CtaLink>
           </article>
           <article>
             <p class="for">For Corporates</p>
@@ -300,7 +300,7 @@ const service = {
             <p><span class="price">{price}</span> (complete 8-week 1:1 program)</p>
             <h4>Employer-Sponsored Invoicing Available</h4>
             <p>{invoicing}</p>
-            <CtaLink href={contact} topic="Coaching" class="mt-6">Apply for Calm in Chaos™</CtaLink>
+            <CtaLink href={clarityCall} class="mt-6">Book a Clarity Call</CtaLink>
           </div>
         </div>
       </div>
@@ -331,7 +331,7 @@ const service = {
       <div class={`${wrap} text-center`}>
         <p class="mx-auto max-w-[54rem] firm">Burnout rarely fixes itself with a weekend off or a longer to-do list. The longer chronic stress runs unchecked, the more it costs in judgment, sleep, health, relationships, and organizational performance.</p>
         <h2 class="mx-auto mt-8 max-w-[54rem] big text-heading">Whether you are ready to reset your own nervous system over the next 8 weeks—or protect the energy and focus of your entire team—<mark data-lit>sustainable high performance starts with one clear decision.</mark></h2>
-        <div class="two centre mt-8"><CtaLink href={contact} topic="Coaching">Apply for 1:1 Calm in Chaos™</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!text-deep">Book a Corporate Keynote / Workshop</CtaLink></div>
+        <div class="two centre mt-8"><CtaLink href={clarityCall}>Book a Clarity Call</CtaLink><CtaLink href={contact} topic="Keynotes" second class="!text-deep">Book a Corporate Keynote / Workshop</CtaLink></div>
       </div>
     </section>
   </main>

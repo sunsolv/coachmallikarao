@@ -1,5 +1,5 @@
 interface ImportMetaEnv {
-  readonly AMPLIFY_BACKEND_URL: string;
-  readonly AMPLIFY_BACKEND_PUBLISHABLE_KEY: string;
+  /** The address of the script in google/ that receives form answers. */
+  readonly PUBLIC_FORMS_URL: string;
 }
 declare const process: { env: Record<string, string | undefined> };

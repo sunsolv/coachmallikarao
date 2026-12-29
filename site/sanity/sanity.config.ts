@@ -1,5 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { FormAnswers } from "./FormAnswers";
 import { schemaTypes } from "./schemas";
 import { announcementPages } from "./schemas/announcement";
 import { pages } from "./schemas/parts";
@@ -18,11 +19,13 @@ export default defineConfig({
       const one = (type: string, id: string, title: string) => S.listItem().id(id).title(title).child(S.document().schemaType(type).documentId(id).title(title));
       const perPage = (type: string, title: string) => S.listItem().id(type).title(title).child(S.list().title(title).items(pages.map((p) => one(type, `${type}-${p.id}`, p.title))));
       return S.list().title("Website").items([
-        S.documentTypeListItem("article").title("Articles"),
+        S.documentTypeListItem("article").title("Articles").child(S.documentTypeList("article").title("Articles").defaultOrdering([{ field: "publishedAt", direction: "desc" }])),
         perPage("quotes", "Testimonials"),
         perPage("faqs", "FAQs"),
         one("prices", "prices", "Prices"),
         S.listItem().id("announcements").title("Scrolling messages").child(S.list().title("Scrolling messages").items(announcementPages.map(({ id, title }) => one("announcement", id, title)))),
+        S.divider(),
+        S.listItem().id("answers").title("Form answers").child(S.component(FormAnswers).id("answers").title("Form answers")),
       ]);
     },
   })],

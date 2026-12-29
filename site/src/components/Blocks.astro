@@ -1,19 +1,15 @@
 ---
-import Video from "@/components/Video.astro";
-import stories from "@/data/stories.json";
-
 // Blocks come from pages.json as [type, ...values].
 type Props = { blocks: any[][] };
 const { blocks } = Astro.props;
 
 const marks: Record<string, string> = { ul: "•", check: "✔", cross: "✕" };
-const known = ["p", "h3", ...Object.keys(marks), "cta", "img", "video", "quote", "quotes", "cards", "faq"];
+const known = ["p", "h3", ...Object.keys(marks), "cta"];
 const unknown = blocks.find(([type]) => !known.includes(type));
 if (unknown) throw new Error(`Unknown block: ${unknown[0]}`);
 
 // [label](href) inside paragraphs becomes a link.
 const rich = (text: string) => text.split(/(\[[^\]]+\]\([^)]+\))/).map((part) => part.match(/^\[([^\]]+)\]\(([^)]+)\)$/) ?? part);
-const story = (name: string) => stories.items.find((s) => s.name === name)!;
 ---
 {blocks.map(([type, a, b]) => (
   <>
@@ -25,39 +21,5 @@ const story = (name: string) => stories.items.find((s) => s.name === name)!;
       </ul>
     )}
     {type === "cta" && <p class="pt-2 text-center"><a href={b} class="btn uppercase">{a}</a></p>}
-    {type === "img" && <img src={a} alt={b} loading="lazy" class="w-full rounded-2xl" />}
-    {type === "video" && <Video id={a} title={b} />}
-    {type === "quote" && <blockquote class="border-l-[3px] border-ember pl-5 font-serif text-lg italic text-heading">{a}</blockquote>}
-    {type === "quotes" && (
-      <ul class="grid gap-4">
-        {a.map(story).map((t: ReturnType<typeof story>) => (
-          <li class="rounded-2xl border border-deep/10 bg-white p-6 text-sm">
-            <blockquote class="space-y-3">{t.quote.map((q) => <p>{q}</p>)}</blockquote>
-            <p class="mt-4 font-semibold text-heading">{t.name}<span class="block text-xs font-normal text-body">{t.role}</span></p>
-          </li>
-        ))}
-      </ul>
-    )}
-    {type === "cards" && (
-      <ul class="grid gap-4 sm:grid-cols-2">
-        {a.map(([title, sub, items]: [string, string, string[]]) => (
-          <li class="rounded-2xl border border-deep/10 bg-white p-6">
-            <p class="font-semibold text-heading">{title}</p>
-            {sub && <p class="mt-1 text-sm text-deep">{sub}</p>}
-            {items.length > 0 && <ul class="mt-3 space-y-1 text-sm">{items.map((x) => <li>{x}</li>)}</ul>}
-          </li>
-        ))}
-      </ul>
-    )}
-    {type === "faq" && (
-      <div class="border-t border-heading/15">
-        {a.map(([q, answer]: [string, string]) => (
-          <details class="group border-b border-heading/15">
-            <summary class="flex items-center gap-4 py-5 font-semibold text-heading">{q}<span aria-hidden="true" class="ml-auto text-2xl font-light leading-none text-ember transition-transform group-open:rotate-45">+</span></summary>
-            <p class="pb-5">{answer}</p>
-          </details>
-        ))}
-      </div>
-    )}
   </>
 ))}

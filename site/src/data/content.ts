@@ -79,11 +79,11 @@ export const articleHtml = (body: any[]) => toHTML(body, {
   },
 });
 
-type Found = { slug: string; title: string; show: boolean; date: string; modified: string; category: string; description: string; image?: string; alt?: string; width?: number; height?: number; body: any[] };
+type Found = { slug: string; title: string; show: boolean; date: string; modified: string; touched: boolean; newPhoto?: boolean; category: string; description: string; image?: string; alt?: string; width?: number; height?: number; body: any[] };
 
 /** Published articles, or null when Sanity is not connected. Hidden ones come along, so that they also hide the copy in this project. */
 export const articles = async () => (await ask<Found[]>(`*[_type == "article" && defined(slug.current)]{
-  "slug": slug.current, title, "show": show != false, "date": publishedAt, "modified": string::split(_updatedAt, "T")[0],
+  "slug": slug.current, title, "show": show != false, "date": publishedAt, "modified": string::split(_updatedAt, "T")[0], "touched": dateTime(_updatedAt) - dateTime(_createdAt) > 3600, "newPhoto": dateTime(coverImage.asset->_createdAt) - dateTime(_createdAt) > 3600,
   "category": coalesce(category, "Uncategorized"), "description": excerpt,
   "image": coverImage.asset->url, "alt": coverImage.alt, "width": coverImage.asset->metadata.dimensions.width, "height": coverImage.asset->metadata.dimensions.height,
   "body": body[]{..., _type == "image" => {"url": asset->url}}

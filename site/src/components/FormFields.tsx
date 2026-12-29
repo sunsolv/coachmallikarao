@@ -1,14 +1,17 @@
-// Shared by the application forms.
+// Shared by the forms.
+// Browsers accept an address without an ending (name@company); this asks for one, as the script that saves the answers does.
+export const emailPattern = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
 export const field = "peer mt-2 w-full rounded-md border border-deep/30 bg-white px-3.5 py-2.5 text-base text-heading transition hover:border-deep/60 focus:border-deep focus:outline-none focus:ring-4 focus:ring-deep/15 user-invalid:border-red-700 user-invalid:ring-red-700/10";
 export const label = "block text-base font-medium leading-snug text-heading text-pretty";
 const error = "mt-1.5 hidden text-sm text-red-700 peer-user-invalid:block";
 const pill = "relative flex min-h-11 cursor-pointer items-center gap-3 border border-deep/30 bg-white px-5 py-2 text-base leading-snug text-heading transition hover:border-deep has-[:checked]:border-deep has-[:checked]:bg-deep has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ember";
 
-export function Text({ name, title, type = "text", autoComplete, pattern, hint }: { name: string; title: string; type?: string; autoComplete?: string; pattern?: string; hint: string }) {
+export function Text({ name, title, type = "text", autoComplete, pattern = type === "email" ? emailPattern : undefined, hint }: { name: string; title: string; type?: string; autoComplete?: string; pattern?: string; hint: string }) {
   return (
-    <div className="flex flex-col justify-end">
+    <div>
       <label htmlFor={`a-${name}`} className={label}>{title}</label>
-      <input id={`a-${name}`} name={name} type={type} autoComplete={autoComplete} pattern={pattern} maxLength={type === "email" ? 254 : 200} required className={field} />
+      {/* The key gives each field a box of its own, so it never inherits the rules of another, such as the number pattern of a phone field. */}
+      <input key={`${name}-${type}`} id={`a-${name}`} name={name} type={type} autoComplete={autoComplete} {...(pattern && { pattern })} maxLength={type === "email" ? 254 : 200} required className={field} />
       <p className={error}>{hint}</p>
     </div>
   );

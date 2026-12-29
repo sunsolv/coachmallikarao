@@ -1,6 +1,5 @@
 ---
 // InnerEdge Coaching in the new home page's design. Its words are in src/data/inneredge.ts and below.
-// It is meant to replace /high-performance-coaching/, so that address is the canonical one. Not in the sitemap.
 import { base } from "@/data/base";
 import { letterC } from "@/data/brushC";
 import { apply, benefits, bonuses, contrast, divorce, familiar, faqs, included, invoicing, losses, pillars, stages, tallies, turnaround } from "@/data/inneredge";
@@ -38,15 +37,15 @@ const steadying = Array.from({ length: 161 }, (_, i) => {
 
 const service = {
   "@context": "https://schema.org", "@type": "Service", name: "InnerEdge™ 1:1 Executive Coaching", serviceType: "Executive coaching",
-  description, url: `${site}/high-performance-coaching/`, provider: { "@type": "Person", name: "Mallika Rao", url: `${site}/` },
+  description, url: `${site}/inneredge-coaching/`, provider: { "@type": "Person", name: "Mallika Rao", url: `${site}/` },
 };
 ---
-<Layout title={title} description={description} path="/high-performance-coaching/">
+<Layout title={title} description={description} path="/inneredge-coaching/">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(service)} />
   <main id="top" class="service pt-[4.5rem] lg:pt-0">
     {/* 1. Opening: the deep green wall behind Mallika runs on across the page, under the words and the header. */}
     <Opening news="inneredge" logos bar={apply} photo={`${base}/images/mallika-rao-welcome-green.webp`} alt="Mallika Rao at her laptop in a cream jacket, smiling" width={1510} height={1500} style="--at: 50% 72%; --at-wide: 100% 100%; --at-bar: 100% 100%; --wide: min(63vw, 70rem)">
-      <h1>Navigate high-stakes career & life transitions with calm, clarity & confidence. <br /><i class="not-italic sm:whitespace-nowrap">—Without Burnout or Sacrifice.</i></h1>
+      <h1>Navigate <i class="whitespace-nowrap not-italic">High-Stakes</i> Career & Life Transitions with Calm, Clarity & Confidence. <br /><i class="not-italic sm:whitespace-nowrap">—Without Burnout or Sacrifice.</i></h1>
       <p class="pitch">A bespoke 1:1 6-month coaching program for leaders and founders to reclaim calm, clarity & sense of agency amidst career pivots, divorce, parenting or silent burnout with <strong>The InnerEdge Method.</strong></p>
       <CtaLink href={apply} class="mt-6">Apply for InnerEdge™</CtaLink>
       <p class="small">Personal, company, or employer-sponsored invoicing available. <span class="block">Strict confidentiality guaranteed.</span></p>

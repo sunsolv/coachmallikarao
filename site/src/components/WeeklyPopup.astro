@@ -1,0 +1,69 @@
+---
+// Newsletter sign-up. Opens once per visit, when the mouse leaves the page at the top (towards the tabs or the address bar).
+// Phones have no such moment and never see it: Google marks down pages that cover their content on a phone.
+import { base } from "@/data/base";
+import { emailPattern } from "@/components/FormFields";
+import { trap } from "@/data/submit";
+
+const box = "w-full rounded-md border border-deep/30 bg-white px-4 py-2.5 text-base text-heading transition placeholder:text-body/80 hover:border-deep/60 focus:border-deep focus:outline-none focus:ring-4 focus:ring-deep/15 user-invalid:border-red-700";
+---
+<dialog id="weekly" aria-labelledby="weekly-title" class="m-auto w-[min(34rem,calc(100vw-2rem))] max-w-none overflow-visible bg-transparent p-0 backdrop:bg-night/80">
+  <div class="max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-lg bg-white p-6 text-center shadow-lift sm:p-8 [@media(max-height:46rem)]:py-5">
+    <img src={`${base}/images/mallika-rao-black-jacket.webp`} alt="Mallika Rao smiling in a black jacket" width={960} height={578} loading="lazy" sizes="480px" class="aspect-[16/9] max-h-[30dvh] w-full rounded-md object-cover object-[50%_20%]" />
+    <h2 id="weekly-title" class="mt-5 text-[1.6rem] leading-snug text-heading">Sign up for <strong class="font-semibold text-[#a9470b]">InnerEdge Weekly</strong></h2>
+    <p class="mt-2 text-pretty text-base leading-relaxed">Join 60K <em>weekly readers</em> to get simple &amp; practical resources + tools you need to create a career &amp; life you love.</p>
+    <form class="mt-5 grid gap-3">
+      <input name="firstName" required maxlength="100" autocomplete="given-name" aria-label="First name" placeholder="First Name" class={box} autofocus />
+      <input name="email" type="email" required maxlength="254" pattern={emailPattern} title="name@company.com" autocomplete="email" aria-label="Email" placeholder="Email" class={box} />
+      <div aria-hidden="true" class="hidden"><input name={trap} tabindex="-1" autocomplete="off" /></div>
+      <button class="btn mx-auto mt-1 !rounded-md !px-9 !text-base disabled:opacity-60">Subscribe</button>
+      <p class="text-xs">I’ll only use your details to send you InnerEdge Weekly. <a href="/privacy-policy/" class="underline underline-offset-2">Privacy Policy</a>.</p>
+    </form>
+    <p role="status" class="text-heading not-empty:mt-5"></p>
+  </div>
+  <button type="button" aria-label="Close" class="absolute -right-3 -top-3 grid size-10 cursor-pointer place-items-center rounded-full bg-white text-heading shadow-lift transition hover:bg-sage">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+  </button>
+</dialog>
+
+<script>
+  import { clearBlank, connected, save } from "@/data/submit";
+
+  const popup = document.querySelector<HTMLDialogElement>("#weekly")!;
+  const form = popup.querySelector("form")!;
+  const button = form.querySelector("button")!;
+  const status = popup.querySelector("[role=status]")!;
+
+  // A browser may refuse to remember; the popup then simply shows on the next page too.
+  const seen = () => { try { return localStorage.getItem("weekly") || sessionStorage.getItem("weekly"); } catch { return null; } };
+  const remember = (where: "localStorage" | "sessionStorage") => { try { window[where].setItem("weekly", "yes"); } catch { /* see above */ } };
+
+  const leaving = (e: MouseEvent) => {
+    if (e.clientY > 20) return;
+    // Not over another open window, nor while someone is filling in a form.
+    if (document.querySelector("dialog[open]") || document.activeElement?.matches("input, textarea, select")) return;
+    document.documentElement.removeEventListener("mouseleave", leaving);
+    if (seen()) return;
+    remember("sessionStorage");
+    popup.showModal();
+  };
+  if (!seen() && matchMedia("(hover: hover)").matches) setTimeout(() => document.documentElement.addEventListener("mouseleave", leaving), 1000);
+
+  popup.querySelector("[aria-label=Close]")!.addEventListener("click", () => popup.close());
+  // A press on the dark part around it. A press that began inside, such as selecting text, does not count.
+  popup.addEventListener("pointerdown", (e) => { if (e.target === popup) popup.close(); });
+
+  form.addEventListener("focusout", (e) => clearBlank({ target: e.target! }));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    button.textContent = "Sending…";
+    const saved = await save("newsletter_signups", new FormData(form));
+    button.disabled = false;
+    button.textContent = "Subscribe";
+    if (!saved) { status.textContent = "Your details could not be sent. Please try again."; return; }
+    if (connected) remember("localStorage");
+    form.hidden = true;
+    status.textContent = connected ? "Thank you for signing up." : "This is a prototype, so your details were not saved.";
+  });
+</script>

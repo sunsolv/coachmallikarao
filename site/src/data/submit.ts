@@ -1,15 +1,14 @@
-// Saves form answers to the database. Tables and access rules are in migrations/.
-const url = import.meta.env.AMPLIFY_BACKEND_URL;
-const key = import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
+// Sends form answers to Mallika's private Google Sheet, which also emails them. The receiving script and its set-up steps are in google/.
+const url = import.meta.env.PUBLIC_FORMS_URL;
 
-// False on the GitHub Pages preview, which has no database: the forms then say nothing was sent.
-export const connected = Boolean(url && key);
+// False where the address is not set, such as the GitHub Pages demo: the forms then say nothing was sent.
+export const connected = Boolean(url);
 
-type Table = "contact_messages" | "inneredge_applications" | "speak_registrations";
+type Form = "contact_messages" | "inneredge_applications" | "speak_registrations" | "newsletter_signups";
 
 const snake = (s: string) => s.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
-// Field names become column names (fullName → full_name); the 30 scores q1…q30 become one list.
+// Field names are written as the script expects them (fullName → full_name); the 30 scores q1…q30 become one list.
 function toRow(data: FormData) {
   const row: Record<string, string | number[]> = {};
   const ratings: number[] = [];
@@ -31,13 +30,26 @@ export function clearBlank({ target }: { target: EventTarget }) {
   if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !target.value.trim()) target.value = "";
 }
 
+// The same answers sent again after a lost connection keep their number, so the sheet gets them once.
+let last = { answers: "", id: "" };
+
+/** False when the answers were saved but the visitor's own email, with the assessment scores, could not be sent. */
+export let emailed = true;
+
 /** Resolves to true once the answers are saved. */
-export async function save(table: Table, data: FormData): Promise<boolean> {
+export async function save(form: Form, data: FormData): Promise<boolean> {
   if (!connected || data.get(trap)) return true;
   try {
-    const { createClient } = await import("@aws-amplifygen3/backend-client-js");
-    const { error } = await createClient(url, key).from(table).insert(toRow(data));
-    return !error;
+    const answers = toRow(data);
+    const text = JSON.stringify([form, answers]);
+    if (last.answers !== text) last = { answers: text, id: crypto.randomUUID() };
+    // Sent as plain text: Google's scripts do not answer the extra question browsers ask before sending JSON.
+    const reply = await fetch(url, { method: "POST", body: JSON.stringify({ form, id: last.id, answers }), headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: AbortSignal.timeout(45000) });
+    const result = await reply.json();
+    const saved = result.ok === true;
+    emailed = result.emailed !== false;
+    if (saved) last = { answers: "", id: "" };
+    return saved;
   } catch {
     return false;
   }

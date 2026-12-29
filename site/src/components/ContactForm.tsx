@@ -1,3 +1,4 @@
+import { emailPattern } from "@/components/FormFields";
 import Trap from "@/components/Trap";
 import { useReady } from "@/components/useReady";
 import { base } from "@/data/base";
@@ -68,7 +69,7 @@ export default function ContactForm({ corporate, id = "c" }: { corporate?: boole
       </div>
       <div className="sm:col-span-2">
         <label htmlFor={`${id}-email`} className={label}>{corporate ? "Work email" : "Email"}</label>
-        <input id={`${id}-email`} name="email" required maxLength={254} type="email" autoComplete="email" placeholder="you@example.com" className={field} />
+        <input id={`${id}-email`} name="email" required maxLength={254} type="email" pattern={emailPattern} autoComplete="email" placeholder="you@example.com" className={field} />
         <p className={error}>Please enter a valid email address.</p>
       </div>
       {corporate && (

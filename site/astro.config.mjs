@@ -5,6 +5,9 @@ import { createHash } from "node:crypto";
 import { glob, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
+// The security rules below need the settings from .env too; the hosting sets them itself.
+try { process.loadEnvFile(); } catch { /* no .env here */ }
+
 // Puts the styles inside a page, so its first screen needs no second trip to the server,
 // and names the main photo ahead of them, so it starts to load at once.
 const stylesInside = (pages) => ({
@@ -34,7 +37,7 @@ const locked = () => ({
   name: "locked",
   hooks: {
     "astro:build:done": async ({ dir }) => {
-      const answers = [process.env.AMPLIFY_BACKEND_URL && new URL(process.env.AMPLIFY_BACKEND_URL).origin, process.env.PUBLIC_SANITY_PROJECT_ID && `https://${process.env.PUBLIC_SANITY_PROJECT_ID}.apicdn.sanity.io`];
+      const answers = [...(process.env.PUBLIC_FORMS_URL ? [new URL(process.env.PUBLIC_FORMS_URL).origin, "https://script.googleusercontent.com"] : []), process.env.PUBLIC_SANITY_PROJECT_ID && `https://${process.env.PUBLIC_SANITY_PROJECT_ID}.apicdn.sanity.io`];
       const root = fileURLToPath(dir);
       // Style files carry the name of our source file too: Faqs.BGrxLlRd.css → BGrxLlRd.css.
       const styles = [];
@@ -58,7 +61,7 @@ const locked = () => ({
           "default-src 'self'",
           ["script-src 'self'", ...new Set(own)].join(" "),
           "style-src 'self' 'unsafe-inline'",
-          `img-src 'self' data: https://mallikarao.com https://i.ytimg.com${process.env.PUBLIC_SANITY_PROJECT_ID ? " https://cdn.sanity.io" : ""}`,
+          `img-src 'self' data: https://i.ytimg.com${process.env.PUBLIC_SANITY_PROJECT_ID ? " https://cdn.sanity.io" : ""}`,
           ["connect-src 'self'", ...answers.filter(Boolean)].join(" "),
           "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
           "object-src 'none'", "base-uri 'self'", "form-action 'self'",
@@ -87,12 +90,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
     // Published files get neutral names instead of the names of our source files.
     environments: { client: { build: { sourcemap: false, rollupOptions: { output: { entryFileNames: "_astro/[hash].js", chunkFileNames: "_astro/[hash].js" } } } } },
-    // Set by Amplify. Both are safe in the browser: the key can only do what the migrations allow.
-    // Without them (GitHub Pages) the forms say that nothing was sent.
-    define: {
-      "import.meta.env.AMPLIFY_BACKEND_URL": JSON.stringify(process.env.AMPLIFY_BACKEND_URL ?? ""),
-      "import.meta.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY": JSON.stringify(process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? ""),
-    },
   },
   devToolbar: { enabled: false },
   // Downloaded at build time and served from the site; only pages that ask for them load them.

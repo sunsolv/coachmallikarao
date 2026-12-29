@@ -1,6 +1,6 @@
-import { Choice, field, label, Long, Text } from "@/components/FormFields";
+import { Long, Text } from "@/components/FormFields";
 import StepForm, { type Step } from "@/components/StepForm";
-import { connected, save } from "@/data/submit";
+import { connected, emailed, save } from "@/data/submit";
 
 // Questions come from the Speak with Impact Google Form, statements numbered in this order.
 const sections: [string, string, string[]][] = [
@@ -67,7 +67,7 @@ function Rating({ n, statement }: { n: number; statement: string }) {
 const steps: Step[] = [
   { title: "About you", content: <>
       <Text name="fullName" title="Name" autoComplete="name" hint="Please enter your name." />
-      <Text name="whatsapp" title="WhatsApp Number" type="tel" autoComplete="tel" pattern="[0-9+\(\)\-\s]{7,20}" hint="Please enter a valid WhatsApp number." />
+      <Text name="email" title="Email address" type="email" autoComplete="email" hint="Please enter a valid email address." />
       <Long name="purpose" title="What is your purpose of enrolling into this program?" />
   </> },
   ...sections.map(([name, about, statements], s) => ({
@@ -75,36 +75,6 @@ const steps: Step[] = [
     intro: `${about}. Rate each statement from 1 (Rarely True) to 5 (Consistently True).`,
     content: statements.map((statement, i) => <Rating key={statement} n={s * 5 + i + 1} statement={statement} />),
   })),
-  { title: "Registration", content: <>
-      <div className="space-y-2.5 rounded-md bg-sage p-5 leading-relaxed sm:col-span-2">
-        <h2 className="text-xl text-heading">Scoring &amp; Reflection</h2>
-        <p>There are no “good” or “bad” scores. This assessment simply shows where your next level of impact is waiting.</p>
-        <p>At the end of Speak with Impact™, clients repeat the same assessment and reflect on: “Which 5 statements changed the most for me, and why?”</p>
-        <p>That reflection alone creates a powerful integration moment.</p>
-      </div>
-
-      <div className="space-y-3 sm:col-span-2">
-        <h2 className="text-xl text-heading">To complete registration, please make the payment.</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-deep/15 py-4 [&_dd]:font-semibold [&_dd]:text-heading">
-          <dt>GPay</dt><dd>7032917922</dd>
-          <dt>Account name</dt><dd>Mallika Shizan</dd>
-          <dt>Account number</dt><dd>024401527803</dd>
-          <dt>IFSC code</dt><dd>ICIC0000244</dd>
-        </dl>
-        <div>
-          <label htmlFor="a-payment" className={label}>Your answer</label>
-          <input id="a-payment" name="payment" required maxLength={500} className={field} />
-        </div>
-      </div>
-
-      <div className="space-y-2.5 leading-relaxed sm:col-span-2">
-        <h2 className="text-xl text-heading">Coaching Agreement &amp; Commitment</h2>
-        <p>I acknowledge that Speak with Impact™ is a coaching and skill-development program designed to support my communication, confidence, emotional intelligence, and leadership presence.</p>
-        <p>I understand that coaching is a collaborative process that requires my active participation, self-reflection, and consistent practice. I take responsibility for applying the tools shared, showing up honestly, and engaging fully in the process.</p>
-        <p>I understand that results depend on my commitment and that this program does not replace therapy, medical, or psychological treatment.</p>
-      </div>
-      <Choice name="agreement" stacked title="Do you agree to engage in this coaching journey with openness, responsibility, and willingness to practice what you learn?" options={["Yes, I agree and commit to the process.", "No"]} />
-  </> },
 ];
 
 export default function SpeakForm() {
@@ -112,13 +82,14 @@ export default function SpeakForm() {
     <StepForm
       picture="wave"
       steps={steps}
-      submitLabel="Submit registration"
-      privacyNote="I’ll only use your details to respond to your registration."
+      submitLabel="Submit assessment"
+      privacyNote="I’ll only use your details to send your scores and respond to your registration."
       save={(data) => save("speak_registrations", data)}
-      done={(data) => (
+      done={() => (
         <>
-          {!connected && <p className="rounded-md bg-[#f9ebe2] px-4 py-3 font-semibold text-heading">This is a prototype, so your registration was not sent or saved.</p>}
-          <h2 className="big text-heading">Thank you, {String(data.get("fullName")).trim().split(" ")[0]}.</h2>
+          {!connected && <p className="rounded-md bg-[#f9ebe2] px-4 py-3 font-semibold text-heading">This is a prototype, so nothing was saved and no email was sent.</p>}
+          <h2 className="text-[length:var(--t-30)] font-normal leading-[1.3] text-heading text-balance">Congratulations for completing the assessment!</h2>
+          <p className="text-[length:var(--t-30)] font-normal leading-[1.3] text-heading text-balance">{emailed ? "Your scores have been sent to your email ID." : "Your answers are saved, but the email with your scores could not be sent. I’ll send them to you personally."}</p>
         </>
       )}
     />
