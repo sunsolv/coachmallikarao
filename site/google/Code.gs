@@ -1,6 +1,6 @@
 /**
  * Receives the answers from the website's forms: adds a row to this Google Sheet and emails Mallika.
- * After the Speak with Impact assessment it also emails the visitor their scores.
+ * After the Speak with Impact assessment it also emails the visitor their scores, and after an InnerEdge application a thank-you.
  * The website's admin reads the answers from here too, with the admin key that setup shows.
  * Lives inside the sheet (Extensions > Apps Script). The steps are in STEPS.md.
  * The comment below limits the script to this one sheet; it cannot open other files.
@@ -20,7 +20,7 @@ const FORMS = {
     fields: [["topic", "About", 100], ["name", "Name", 200], ["email", "Email", 254], ["phone", "Phone", 30], ["message", "Message", 5000], ["company", "Company", 200, true], ["role", "Role", 200, true], ["size", "Team size", 50, true]],
   },
   inneredge_applications: {
-    tab: "InnerEdge applications", name: "full_name",
+    tab: "InnerEdge applications", name: "full_name", thanks: true,
     fields: [["full_name", "Name", 200], ["email", "Email", 254], ["mobile", "Mobile", 30], ["contact_by", "Best way to reach", 50], ["location", "City and country", 200], ["profile_url", "Profile", 500], ["about", "About", 5000], ["role", "Role", 100], ["experience", "Experience", 100], ["revenue", "Revenue", 100], ["notes", "Notes", 5000, true], ["goal", "Goal", 5000], ["tried_so_far", "Tried so far", 5000], ["urgency", "Urgency", 100], ["readiness", "Readiness", 300], ["timeline", "Timeline", 100]],
   },
   speak_registrations: {
@@ -28,7 +28,7 @@ const FORMS = {
     fields: [["full_name", "Name", 200], ["email", "Email", 254], ["purpose", "Purpose", 5000], ["total", "Overall score", 20], ["parts", "Score by part", 300], ["scores", "Ratings, statement 1 to 30", 400], ["emailed", "Scores emailed", 5, true]],
   },
   newsletter_signups: {
-    tab: "InnerEdge Weekly", name: "first_name", quiet: true, // no email for each one: the list is in the sheet
+    tab: "InnerEdge Weekly", name: "first_name", minor: true, // when few emails are left for the day, they are kept for the other forms
     fields: [["first_name", "First name", 100], ["email", "Email", 254]],
   },
 };
@@ -106,7 +106,12 @@ function doPost(e) {
       sheet.getRange(line, form.fields.length + 2).setValue(values.emailed);
     } catch (error) { console.error(error); }
   }
-  if (!form.quiet) try { tell(form, values); } catch (error) { console.error("Saved, but the email was not sent:", error); }
+  let note = "";
+  if (form.thanks) {
+    try { sendThanks(values.email); note = "The thank-you email was sent to the applicant."; }
+    catch (error) { note = "The thank-you email could NOT be sent to the applicant."; console.error("Saved, but the thank-you was not sent:", error); }
+  }
+  if (!form.minor || MailApp.getRemainingDailyQuota() > 30) try { tell(form, values, note, ratings); } catch (error) { console.error("Saved, but the email was not sent:", error); }
   return answer({ ok: true, emailed });
 }
 
@@ -162,23 +167,51 @@ function marks(ratings) {
   return { parts, total: `${sum(ratings)} / ${ratings.length * MARKS}` };
 }
 
-/** The visitor's scores. Of what they typed only the name goes in, and only if it looks like one, so nobody can use the form to send their own words or links to a stranger. */
-function sendScores(email, fullName, ratings) {
+/** At most three emails of a kind to one address in six hours, so nobody can use a form to flood a stranger. */
+function limit(kind, email) {
   const cache = CacheService.getScriptCache();
-  const key = `scores:${email.toLowerCase()}`.slice(0, 240);
+  const key = `${kind}:${email.toLowerCase()}`.slice(0, 240);
   const sent = Number(cache.get(key) || 0);
   if (sent >= 3) throw new Error("too many for one address");
   cache.put(key, String(sent + 1), 21600);
+}
+
+/** Mallika's reply to an InnerEdge application. */
+function sendThanks(email) {
+  limit("thanks", email);
+  const body = `Thank you for taking the time to apply for InnerEdge!
+
+I personally read every application because I believe meaningful growth begins with understanding the person behind the goals.
+
+I’ll review your application and get back to you personally.
+
+If I feel InnerEdge is the right fit for what you’re looking to create, the next step will be a conversation where we can explore your aspirations, understand what matters most to you, and see how we might work together.
+
+In the meantime, take a moment to appreciate that you’ve made time for yourself and your growth. That’s a meaningful first step.
+
+I look forward to connecting with you and exploring the possibility of working together.
+
+Warmly,
+
+Mallika`;
+  MailApp.sendEmail({
+    to: email, name: "Mallika Rao", replyTo: MALLIKA, subject: "Thank you for applying for InnerEdge", body,
+    htmlBody: `<div style="max-width:560px;font:16px/1.6 Arial,sans-serif;color:#333">${body.replace(/\n/g, "<br>")}</div>`,
+  });
+}
+
+/** The visitor's scores. Of what they typed only the name goes in, and only if it looks like one, so nobody can use the form to send their own words or links to a stranger. */
+function sendScores(email, fullName, ratings) {
+  limit("scores", email);
   const typed = fullName.replace(/\./g, ". ").replace(/\s+/g, " ").trim();
   const name = /^[\p{L}\p{M}.'’ -]{1,50}$/u.test(typed) && typed.split(" ").length <= 5 ? typed : "there";
   const { parts, total } = marks(ratings);
+  const scores = `${parts.join("\n")}\n\nOverall Score: ${total}`;
   const body = `Hi ${name},
 
 Here are your scores.
 
-${parts.join("\n")}
-
-Overall Score: ${total}
+${scores}
 
 Your score offers insights into your current strengths and opportunities to develop greater clarity, confidence, executive presence and influence.
 
@@ -200,23 +233,57 @@ Mallika Rao
 Executive Coach | Leadership Mentor
 https://www.mallikarao.com`;
   const html = body
+    .replace(scores, "@@scores@@")
     .replace(/&/g, "&amp;")
     .replace(/https:\/\/(\S+)/g, (url, rest) => `<a href="${url}" style="color:#105d55">${rest.startsWith("www.") ? rest : url}</a>`)
-    .replace(/^(Overall Score:.*|Ready to take.*|Have further.*)$/gm, "<b>$1</b>")
-    .replace(/\n/g, "<br>");
+    .replace(/^(Ready to take.*|Have further.*)$/gm, "<b>$1</b>")
+    .replace(/\n/g, "<br>")
+    .replace("@@scores@@<br><br>", () => scoreTable(ratings));
   MailApp.sendEmail({
     to: email, name: "Mallika Rao", replyTo: MALLIKA, subject: "Speak with Impact Scores", body,
     htmlBody: `<div style="max-width:560px;font:16px/1.6 Arial,sans-serif;color:#333">${html}</div>`,
   });
 }
 
-function tell(form, values) {
+// The tables in the emails. Email programs ignore style sheets, so each cell carries its own style.
+const HEAD = "background:#e3f3ee;text-align:left;";
+const MID = "text-align:center;";
+const cell = (tag, text, more = "") => `<${tag} style="border:1px solid #d9d9d9;padding:7px 10px;${more}">${text}</${tag}>`;
+const table = (rows) => `<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;font:14px/1.4 Arial,sans-serif;color:#333;margin:6px 0 22px">${rows.map((row) => `<tr>${row}</tr>`).join("")}</table>`;
+
+/** The score of each part, with the whole in the last row. */
+function scoreTable(ratings) {
+  const { parts, total } = marks(ratings);
+  return table([
+    cell("th", "Part", HEAD) + cell("th", "Score", HEAD + MID),
+    ...parts.map((part) => part.split(": ")).map(([part, score]) => cell("td", part.replace("&", "&amp;")) + cell("td", score, MID)),
+    cell("th", "Overall Score", HEAD) + cell("th", total, HEAD + MID),
+  ]);
+}
+
+/** The assessment for Mallika with its scores and ratings as tables. What the visitor typed is escaped, so it can never act as HTML. */
+function assessmentHtml(form, values, ratings) {
+  const safe = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+  const scores = scoreTable(ratings);
+  const given = table([
+    cell("th", "Part", HEAD) + cell("th", "Statement and rating", HEAD + MID).replace("<th", '<th colspan="5"'),
+    ...PARTS.map((part, i) => cell("td", safe(part)) + ratings.slice(i * 5, i * 5 + 5).map((n, j) => cell("td", `<span style="font-size:11px;color:#666">${i * 5 + j + 1}</span><br><b>${n}</b>`, MID)).join("")),
+  ]);
+  const shown = { total: "", parts: scores, scores: `<span style="font-size:12px;color:#666">Small number: the statement. Bold number: the rating, 1 to 5.</span>${given}` };
+  return form.fields.filter(([key]) => values[key] && shown[key] !== "")
+    .map(([key, heading]) => `<b>${heading}</b><br>${shown[key] || `${safe(values[key])}<br><br>`}`).join("");
+}
+
+function tell(form, values, note, ratings) {
   const name = values[form.name].replace(/\s+/g, " ").trim();
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const lines = form.fields.filter(([key]) => values[key]).map(([key, heading]) => `${heading}:\n${values[key]}`);
   MailApp.sendEmail(Object.assign({
     to: MALLIKA, name: "Mallika Rao website", subject: `${form.tab}: ${name}`.slice(0, 200),
-    body: `${lines.join("\n\n")}\n\n--\nAll answers: ${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`,
-  }, values.email ? { replyTo: values.email } : {}));
+    body: `${lines.join("\n\n")}\n\n--\n${note ? `${note}\n` : ""}All answers: ${sheet}`,
+  }, values.email ? { replyTo: values.email } : {}, ratings ? {
+    htmlBody: `<div style="max-width:600px;font:14px/1.5 Arial,sans-serif;color:#333">${assessmentHtml(form, values, ratings)}<a href="${sheet}" style="color:#105d55">All answers</a></div>`,
+  } : {}));
 }
 
 function answer(result) {

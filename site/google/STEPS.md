@@ -16,6 +16,8 @@ Done once, about 10 minutes, signed in to Google as **coachmallikarao@gmail.com*
 
 Answers from all forms are read in the admin; ticking "Replied" is done in the sheet. To let someone else open the sheet, share it with their own Google address only.
 
-After the Speak with Impact assessment, the visitor also gets an email with their scores, sent from coachmallikarao@gmail.com; replies come back to it. The wording is in `sendScores`, and `MARKS` at the top sets the marks for each statement. A normal Gmail account can send to about 100 addresses a day; each assessment uses two.
+After the Speak with Impact assessment, the visitor also gets an email with their scores, sent from coachmallikarao@gmail.com; replies come back to it. The wording is in `sendScores`, and `MARKS` at the top sets the marks for each statement. A normal Gmail account can send to about 100 addresses a day; each assessment and each InnerEdge application uses two, the other forms one.
+
+After an InnerEdge application, the applicant gets Mallika's thank-you; the wording is in `sendThanks`. Every form also notifies coachmallikarao@gmail.com. When 30 emails or fewer are left for the day, newsletter sign-ups are only saved in the sheet, so that the other emails still go out.
 
 After changing `Code.gs`: **Deploy > Manage deployments > Edit > Version: New version**. The address stays the same.
